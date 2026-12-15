@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Aethelgard: Chronicles of 100 Realms</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --panel: #111520;
+    --panel2: #181e2e;
+    --border: #283248;
+    --text: #eef2ff;
+    --muted: #8b97b2;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --crimson: #ef4444;
+    --emerald: #10b981;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* FULL SCREEN START / FLOW OVERLAY */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 25%, #162038 0%, #07090e 75%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .overlay-screen.hidden { display: none; }
+  .menu-box {
+    background: rgba(17, 21, 32, 0.96);
+    border: 1px solid #33415c;
+    border-radius: 18px;
+    max-width: 760px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  }
+  .menu-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+  }
+  .menu-sub {
+    text-align: center;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 4px;
+    margin-bottom: 18px;
+    letter-spacing: 0.6px;
+  }
+  .step-pills {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .step-pill {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #0d111b;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .step-pill.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .slot-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .slot-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .spawn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .spawn-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .spawn-card:hover, .spawn-card.selected {
+    border-color: var(--gold);
+    background: #1f273b;
+  }
+  .spawn-card h4 { font-size: 13px; color: #fff; margin-bottom: 4px; }
+  .spawn-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .title-block h1 { font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: 0.4px; }
+  .title-block span { font-size: 11px; color: var(--muted); }
+  .hud-stats { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; font-size: 11px; }
+  .pill {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bar-wrap { width: 68px; height: 7px; background: #090b10; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; transition: width 0.1s; }
+  nav.tabs {
+    display: flex;
+    overflow-x: auto;
+    background: #0d111a;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  nav.tabs button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  nav.tabs button.active {
+    background: #17253b;
+    color: #fff;
+    border-color: var(--accent);
+  }
+  main { flex: 1; padding: 10px; max-width: 1120px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .arena-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px;
+    position: relative;
+  }
+  .arena-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .badge {
+    background: rgba(15, 20, 32, 0.95);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 8px;
+    color: var(--text);
+  }
+  canvas {
+    width: 100%;
+    height: 370px;
+    background: #090c13;
+    border-radius: 10px;
+    border: 1px solid #222c42;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .pad-box, .actions-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 4px;
+    justify-content: center;
+  }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn:active, .btn.pressed { background: #263450; border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); color: var(--accent); }
+  .btn.gold { border-color: var(--gold); color: var(--gold); }
+  .btn.danger { border-color: var(--crimson); color: var(--crimson); }
+  .btn.emerald { border-color: var(--emerald); color: var(--emerald); }
+  .btn.big { padding: 10px 18px; font-size: 13px; border-radius: 10px; }
+  .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .skill-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .skill-slot {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 4px;
+    font-size: 10px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .card h3 { font-size: 13px; color: var(--accent); margin-bottom: 8px; }
+  .card p, .card li { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .chip.active { border-color: var(--accent); color: #fff; background: #192a45; }
+  input, select {
+    background: #0d111a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .log-box {
+    max-height: 105px;
+    overflow-y: auto;
+    font-size: 11px;
+    color: var(--muted);
+    background: #0b0e16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-top: 8px;
+  }
+  .cinema-hide header, .cinema-hide nav.tabs, .cinema-hide .controls-row, .cinema-hide .skill-bar, .cinema-hide .log-box {
+    display: none !important;
+  }
+  @media (min-width: 768px) {
+    canvas { height: 440px; }
+    .controls-row { grid-template-columns: 220px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- RUNE SLAYER STYLE START FLOW: SLOTS + WIPE + ADD CLASS + SPAWN -->
+<div id="startOverlay" class="overlay-screen">
+  <div class="menu-box">
+    <div class="menu-title">AETHELGARD: CHRONICLES OF 100 REALMS</div>
+    <div class="menu-sub">RUNE SLAYER START FLOW • 3RD-PERSON ACTION-RPG</div>
+
+    <div class="step-pills">
+      <div id="pillStep1" class="step-pill active">1. Save Slots & Wipe</div>
+      <div id="pillStep2" class="step-pill">2. Add Class (Rune Slayer)</div>
+      <div id="pillStep3" class="step-pill">3. Spawn Point</div>
+    </div>
+
+    <!-- STEP 1: SLOTS + NAME-CONFIRM WIPE -->
+    <div id="menuStep1">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:13px;color:var(--accent);">Select or Wipe a Save Slot</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn emerald" onclick="addExtraSlot()">+ New Slot</button>
+          <button class="btn primary" onclick="toggleAudio(); playSfx('bell');">SFX: <span id="menuAudioStatus">ON</span></button>
+        </div>
+      </div>
+      <div id="menuSlotsList"></div>
+
+      <!-- Rune Slayer Wipe Confirmation Box -->
+      <div id="wipeConfirmBox" style="display:none;background:#1a0d12;border:1px solid var(--crimson);border-radius:12px;padding:12px;margin-top:10px;">
+        <div style="font-size:12px;color:#fca5a5;margin-bottom:6px;">
+          To wipe <strong id="wipeTargetLabel" style="color:#fff;"></strong>, type <strong id="wipeExpectedName" style="color:var(--gold);"></strong> in the box below:
+        </div>
+        <input id="wipeNameInput" placeholder="Type character name to confirm wipe..." />
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn danger" onclick="confirmWipeSlot()">Confirm Wipe</button>
+          <button class="btn" onclick="cancelWipeSlot()">Decline</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button class="btn gold big" onclick="goMenuStep(2)">Continue to Add Class →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: RUNE SLAYER ADD CLASS SCREEN -->
+    <div id="menuStep2" style="display:none;">
+      <strong style="font-size:14px;color:var(--gold);">Add Class — Choose Your Starter Class</strong>
+      <p style="font-size:12px;color:var(--muted);margin-top:2px;">Stats, training features & starting playstyle (Rune Slayer style):</p>
+      <div class="spawn-grid" id="rsClassGrid"></div>
+
+      <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:11px;color:var(--muted);">Starter Ability Slot:</div>
+        <div class="chip-list" id="rsAbilityList"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:16px;">
+        <button class="btn" onclick="goMenuStep(1)">← Back to Slots</button>
+        <button class="btn gold big" onclick="goMenuStep(3)">Next: Spawn Point →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: SPAWN POINT SELECTOR -->
+    <div id="menuStep3" style="display:none;">
+      <strong style="font-size:13px;color:var(--accent);">Where Do You Want to Spawn?</strong>
+      <p style="font-size:12px;color:var(--muted);margin-top:2px;">3rd-Person camera starts active — pick Training Grounds or any open biome:</p>
+      <div class="spawn-grid" id="spawnPointsGrid"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:16px;">
+        <button class="btn" onclick="goMenuStep(2)">← Back to Class</button>
+        <button class="btn emerald big" onclick="enterWorldFromMenu()">ENTER WORLD (3RD PERSON) →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="title-block">
+    <h1>AETHELGARD: CHRONICLES OF 100 REALMS</h1>
+    <span id="headerSub">Continent I • Kingdom Training Grounds • Server 01</span>
+  </div>
+  <div class="hud-stats">
+    <div class="pill">HP <div class="bar-wrap"><div id="hpBar" class="bar-fill" style="width:100%;background:#10b981;"></div></div> <span id="hpText">1000</span></div>
+    <div class="pill">Ether <div class="bar-wrap"><div id="mpBar" class="bar-fill" style="width:100%;background:#38bdf8;"></div></div> <span id="mpText">500</span></div>
+    <div class="pill">Posture <div class="bar-wrap"><div id="posBar" class="bar-fill" style="width:100%;background:#f59e0b;"></div></div></div>
+    <div class="pill">DPS: <strong id="dpsText" style="color:#10b981;">0</strong></div>
+    <button class="btn primary" onclick="toggleAudio()">SFX: <span id="sfxLabel">ON</span></button>
+    <button class="btn gold" onclick="toggleCamera()">Cam: <span id="camLabel">3rd-Person KBM</span></button>
+    <button class="btn" onclick="openStartMenu()">Menu / Slots</button>
+    <button class="btn" onclick="document.body.classList.toggle('cinema-hide')">Cinema</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="switchTab('combat', this)">2.5D Combat Arena</button>
+  <button onclick="switchTab('skills', this)">15-Skill Loadout & Passives</button>
+  <button onclick="switchTab('world', this)">World Map & 10 Servers</button>
+  <button onclick="switchTab('forge', this)">Overgeared Forge & Audio Studio</button>
+  <button onclick="switchTab('character', this)">Race, Path & 3+ Save Slots</button>
+</nav>
+
+<main>
+  <!-- COMBAT TAB -->
+  <section id="tab-combat" class="view active">
+    <div class="arena-card">
+      <div class="arena-top">
+        <div class="badge" id="zoneBadge">Zone: Kingdom Training Grounds (Live DPS Dummy)</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn primary" onclick="applyPreset('Bossing')">Bossing</button>
+          <button class="btn primary" onclick="applyPreset('Mobbing')">Mobbing Sakuga</button>
+          <button class="btn primary" onclick="applyPreset('PvP')">PvP Counter</button>
+          <button class="btn gold" onclick="toggleTransform()">Transform (T)</button>
+          <button class="btn emerald" onclick="useFlask()">Flask (<span id="flaskCount">5</span>)</button>
+          <button class="btn" onclick="toggleMount()">Steed</button>
+        </div>
+      </div>
+      <canvas id="gameCanvas" width="900" height="440"></canvas>
+      <div class="skill-bar" id="skillBar"></div>
+      <div class="controls-row">
+        <div class="pad-box">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-align:center;">Move (WASD / Touch) • Q = Dash</div>
+          <div class="dpad">
+            <div></div><button class="btn" onpointerdown="setDir(0,-1)" onpointerup="setDir(0,0)">▲</button><div></div>
+            <button class="btn" onpointerdown="setDir(-1,0)" onpointerup="setDir(0,0)">◀</button>
+            <button class="btn primary" onclick="doDash()">Dash (Q)</button>
+            <button class="btn" onpointerdown="setDir(1,0)" onpointerup="setDir(0,0)">▶</button>
+            <div></div><button class="btn" onpointerdown="setDir(0,1)" onpointerup="setDir(0,0)">▼</button><div></div>
+          </div>
+        </div>
+        <div class="actions-box">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">M1 = Basic Attack • M2 / R = Guard-Break • Hold/Tap F = Block & Parry</div>
+          <div class="action-grid">
+            <button class="btn primary" onclick="basicAttack()">Slash (M1)</button>
+            <button class="btn gold" onclick="heavyAttack()">Guard-Break (M2/R)</button>
+            <button class="btn emerald" onclick="triggerParry()">Parry / Hold Block (F)</button>
+            <button class="btn" onclick="triggerGuard()">Aegis Guard (G)</button>
+            <button class="btn danger" onclick="triggerBell()">Resonance Bell (B)</button>
+            <button class="btn primary" onclick="triggerDualTech()">Dual-Tech (V)</button>
+            <button class="btn" onclick="summonSpiritAsh()">Spirit Ash</button>
+            <button class="btn gold" onclick="restAtGrace()">Grace Rest</button>
+            <button class="btn" onclick="spawnBoss()">Switch Dummy/Boss</button>
+          </div>
+        </div>
+      </div>
+      <div class="log-box" id="combatLog">Controls: Left-Click (M1) = Slash, Right-Click (M2) or R = Guard-Break, Q = Dash, Hold/Tap F = Block & Parry, 1-5 = Skills.</div>
+    </div>
+  </section>
+
+  <!-- SKILLS & PASSIVES TAB -->
+  <section id="tab-skills" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h3>15-Active-Skill Loadout Cap (<span id="equippedCount">15</span>/15 Equipped)</h3>
+        <p>Click any skill below to equip or unequip (capped at 15 total including Oath skills). Use one-click presets above.</p>
+        <div class="chip-list" id="allSkillsList"></div>
+      </div>
+      <div class="card">
+        <h3>Unlimited Passive Skills & Synergy Resonance</h3>
+        <p>No cap on passives. Stacking matching Synergy Tags unlocks tiered Resonance Bonuses automatically.</p>
+        <div id="resonanceSummary" style="margin:8px 0;font-size:12px;color:var(--gold);"></div>
+        <button class="btn emerald" onclick="draftPassive()">+ Draft New Passive Skill</button>
+        <div class="chip-list" id="passivesList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORLD MAP & SERVERS TAB -->
+  <section id="tab-world" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h3>4 Continents + Celestia & Multi-Biomes</h3>
+        <p>Select a Continent & Biome or jump straight to the Kingdom Training Grounds:</p>
+        <div class="chip-list" id="regionList"></div>
+        <div style="margin-top:10px;">
+          <label style="font-size:11px;color:var(--muted);">Active Biome in Region:</label>
+          <div class="chip-list" id="biomeList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>10 Open-World Servers + Private Sovereign Server</h3>
+        <p>Every region runs 10 servers plus your code-locked Private Server.</p>
+        <div class="chip-list" id="serverList"></div>
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+          <label style="font-size:11px;color:var(--gold);">Private Server Access Code:</label>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input id="privateCodeInput" value="SOVEREIGN-777" />
+            <button class="btn gold" onclick="joinPrivateServer()">Enter Private</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORGE & CUSTOM SOUND STUDIO TAB -->
+  <section id="tab-forge" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Overgeared Masterwork Smithing & Ash of War</h3>
+        <p>Forge legendary blades with intense molten sakuga bursts and elemental Ashes of War.</p>
+        <p style="margin-top:6px;color:#fff;">Equipped Blade: <strong id="weaponName">Mythic Greatsword +7</strong> | Grade: <strong id="weaponGrade" style="color:var(--gold);">Legendary</strong></p>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn gold" onclick="overgearedForge()">Hammer Forge (Overgeared)</button>
+          <button class="btn primary" onclick="cycleAshOfWar()">Infuse Ash of War</button>
+          <button class="btn emerald" onclick="mixPhysick()">Mix Wondrous Physick</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Custom WebAudio Sound Effects Studio</h3>
+        <p>Customize pitch, waveform, and intensity for your slashes, guard-breaks, parries, and sakuga skills—or test every sound live:</p>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-top:6px;">Sound Pack Preset:</label>
+        <select id="sfxPresetSelect" onchange="changeSfxPreset(this.value)">
+          <option value="sakuga">Overgeared Anime Sakuga (Sharp + Bass Boom)</option>
+          <option value="elden">Dark Fantasy Steel & Bell (Heavy Metallic)</option>
+          <option value="astral">Celestia Astral Synth (Crystalline Shimmer)</option>
+        </select>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-top:8px;">Master Pitch Multiplier (<span id="pitchVal">1.0</span>x):</label>
+        <input type="range" min="0.6" max="1.6" step="0.1" value="1.0" oninput="state.sfxPitch=parseFloat(this.value);document.getElementById('pitchVal').textContent=this.value;" />
+        <div class="chip-list" style="margin-top:8px;">
+          <button class="btn primary" onclick="playSfx('slash')">Test Slash (M1)</button>
+          <button class="btn gold" onclick="playSfx('guardbreak')">Test Guard-Break (M2/R)</button>
+          <button class="btn emerald" onclick="playSfx('parry')">Test Parry / Hold Block (F)</button>
+          <button class="btn" onclick="playSfx('dash')">Test Dash (Q)</button>
+          <button class="btn danger" onclick="playSfx('skill')">Test Sakuga Skill</button>
+          <button class="btn gold" onclick="playSfx('forge')">Test Anvil Forge</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTER & SAVE SLOTS TAB -->
+  <section id="tab-character" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Race Customization & Optional Start Path</h3>
+        <p>Uniform minimalist capsule silhouette—customize Race (colors, halos, horns) and choose or skip a Path.</p>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-top:6px;">Select Race:</label>
+        <div class="chip-list" id="raceList"></div>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-top:8px;">Path Selection (Optional — or stay Pathless):</label>
+        <div class="chip-list" id="pathList"></div>
+      </div>
+      <div class="card">
+        <h3>3+ Mutable Player Save Slots & Export Code</h3>
+        <div id="saveSlotsContainer"></div>
+        <div style="margin-top:8px;">
+          <label style="font-size:11px;color:var(--muted);">Portable Owner Save Code:</label>
+          <input id="saveCodeBox" readonly />
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="btn primary" onclick="exportCode()">Generate Code</button>
+            <button class="btn emerald" onclick="copyCode()">Copy Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const RACES = [
+  { name: "Human (Mortal)", color: "#cbd5e1", accent: "#64748b", bodyType: "iso_build", topper: "none" },
+  { name: "Orc", color: "#4ade80", accent: "#15803d", bodyType: "orc", topper: "tusks" },
+  { name: "Oni", color: "#fb7185", accent: "#be123c", bodyType: "oni", topper: "horns" },
+  { name: "Sovereign (Astral)", color: "#60a5fa", accent: "#1d4ed8", bodyType: "iso_build", topper: "halo" },
+  { name: "Calamity Demon", color: "#ef4444", accent: "#991b1b", bodyType: "oni", topper: "horns" },
+  { name: "Celestial Seraph", color: "#fde047", accent: "#ca8a04", bodyType: "iso_build", topper: "halo" },
+  { name: "Dragonoid", color: "#c084fc", accent: "#6b21a8", bodyType: "drake", topper: "horns" },
+  { name: "High Elf", color: "#34d399", accent: "#047857", bodyType: "iso_build", topper: "crown" },
+  { name: "Vampire Lord", color: "#f43f5e", accent: "#881337", bodyType: "iso_build", topper: "collar" }
+];
+
+const PATHS = ["Pathless (Unchosen)", "Blade Sovereign", "Water & Spirit Sage", "Overgeared Blacksmith", "Shadow Monarch", "Hex & Ruin Archon"];
+
+const REGIONS = [
+  { name: "Continent I: Aethelgard Heartland", biomes: ["Kingdom Training Grounds", "Golden Erdtree Ridge", "Anvil Forge Valley"] },
+  { name: "Continent II: Vaelor Ash-Wastes", biomes: ["Cinder Caldera", "Obsidian Catacombs", "Crimson Siege Front"] },
+  { name: "Continent III: Thalassia Archipelago", biomes: ["Sunken Moonlit Reef", "Tempest Leviathan Trench", "Mist Shrine Isles"] },
+  { name: "Continent IV: Umbral Hollow", biomes: ["100-Floor Abyss Gate", "Mire of Scarlet Rot", "Eclipse Bone Spire"] },
+  { name: "Higher Realm: Celestia", biomes: ["Astral Sanctum", "Starfall Observatory", "Throne of 7 Seals"] }
+];
+
+const SPAWN_OPTIONS = [
+  { title: "Kingdom Training Grounds", desc: "Test combos, 15-skill presets, and live DPS on an immortal target dummy.", regionIdx: 0, biomeIdx: 0, isDummy: true },
+  { title: "Golden Erdtree Ridge (Start)", desc: "Continent I open-world spawn with Lost Grace checkpoints and roaming foes.", regionIdx: 0, biomeIdx: 1, isDummy: false },
+  { title: "Overgeared Anvil Valley", desc: "Spawn beside the masterwork smithy to temper blades and infuse Ashes of War.", regionIdx: 0, biomeIdx: 2, isDummy: false },
+  { title: "Vaelor Cinder Caldera", desc: "Continent II volcanic frontier for high-intensity Calamity Seal boss fights.", regionIdx: 1, biomeIdx: 0, isDummy: false },
+  { title: "Thalassia Moonlit Reef", desc: "Continent III sunken archipelago rich in water & spirit resonance.", regionIdx: 2, biomeIdx: 0, isDummy: false },
+  { title: "Celestia Astral Sanctum", desc: "Higher Realm apex sanctuary overlooking all 100 anime & dark-fantasy worlds.", regionIdx: 4, biomeIdx: 0, isDummy: false }
+];
+
+const ALL_SKILLS = [
+  { id: "ignis", name: "Ignis Sakuga Slash", type: "slash", color: "#f97316", cd: 2.2, dmg: 145, cost: 20, tag: "Bossing" },
+  { id: "astral", name: "Astral Domain Surge", type: "ring", color: "#38bdf8", cd: 4.0, dmg: 210, cost: 40, tag: "Mobbing" },
+  { id: "tidal", name: "Hydro Sovereign Lance", type: "beam", color: "#06b6d4", cd: 2.6, dmg: 160, cost: 25, tag: "Bossing" },
+  { id: "shadow", name: "Monarch Shadow Step", type: "slash", color: "#a855f7", cd: 1.8, dmg: 130, cost: 15, tag: "PvP" },
+  { id: "oath_aegis", name: "Oath: Golden Aegis", type: "ring", color: "#facc15", cd: 5.0, dmg: 120, cost: 30, tag: "PvP" },
+  { id: "hex_ruin", name: "Malevolent Hex Circle", type: "ring", color: "#ef4444", cd: 3.5, dmg: 195, cost: 35, tag: "Mobbing" },
+  { id: "forge_fall", name: "Overgeared Meteor Anvil", type: "beam", color: "#fb923c", cd: 4.5, dmg: 260, cost: 45, tag: "Bossing" },
+  { id: "void_cleave", name: "Dimensional Cleave", type: "slash", color: "#e879f9", cd: 3.0, dmg: 185, cost: 30, tag: "Mobbing" },
+  { id: "counter_riposte", name: "Oath: Kagura Counter", type: "slash", color: "#22d3ee", cd: 2.0, dmg: 175, cost: 18, tag: "PvP" },
+  { id: "star_rain", name: "Celestia Starfall", type: "ring", color: "#fde047", cd: 5.5, dmg: 290, cost: 55, tag: "Mobbing" },
+  { id: "blood_fang", name: "Crimson Fang Thrust", type: "beam", color: "#f43f5e", cd: 2.4, dmg: 155, cost: 22, tag: "PvP" },
+  { id: "earth_shatter", name: "Erdtree Slam", type: "ring", color: "#eab308", cd: 3.8, dmg: 205, cost: 34, tag: "Bossing" },
+  { id: "gale_dance", name: "Tempest Blade Dance", type: "slash", color: "#34d399", cd: 2.1, dmg: 140, cost: 18, tag: "Mobbing" },
+  { id: "soul_pierce", name: "Oath: Soul Piercer", type: "beam", color: "#818cf8", cd: 3.2, dmg: 220, cost: 36, tag: "Bossing" },
+  { id: "ice_prison", name: "Cocytus Frost Bind", type: "ring", color: "#7dd3fc", cd: 4.2, dmg: 170, cost: 32, tag: "PvP" },
+  { id: "dragon_roar", name: "Primordial Dragon Roar", type: "beam", color: "#fb7185", cd: 4.8, dmg: 250, cost: 48, tag: "Bossing" }
+];
+
+const PASSIVE_POOL = [
+  { name: "Sword Saint Edge", tags: ["#Blades", "#Sakuga"] },
+  { name: "Overgeared Craftsman", tags: ["#Forge", "#Blades"] },
+  { name: "Leyline Conduit", tags: ["#Arcane", "#Oath"] },
+  { name: "Unbound Pathless Will", tags: ["#Pure", "#Sakuga"] },
+  { name: "Erdtree Blessing", tags: ["#Aegis", "#Oath"] },
+  { name: "Shadow Monarch's Heart", tags: ["#Shadow", "#Blades"] },
+  { name: "Water Magician Flow", tags: ["#Arcane", "#Pure"] },
+  { name: "Iron Posture Bastion", tags: ["#Aegis", "#Forge"] }
+];
+
+const state = {
+  activeSlotIdx: 0,
+  selectedSpawnIdx: 0,
+  raceIdx: 0,
+  path: "Pathless (Unchosen)",
+  regionIdx: 0,
+  biomeIdx: 0,
+  server: "Server 01",
+  cameraMode: "ISO 2.5D",
+  transformed: false,
+  mounted: false,
+  flasks: 5,
+  weaponPlus: 7,
+  weaponGrade: "Legendary",
+  ashOfWar: "Golden Vow Slash",
+  sfxEnabled: true,
+  sfxPreset: "sakuga",
+  sfxPitch: 1.0,
+  equippedSkills: ALL_SKILLS.slice(0, 15).map(s => s.id),
+  cooldowns: {},
+  passives: [
+    { name: "Sword Saint Edge", tags: ["#Blades", "#Sakuga"] },
+    { name: "Overgeared Craftsman", tags: ["#Forge", "#Blades"] },
+    { name: "Unbound Pathless Will", tags: ["#Pure", "#Sakuga"] },
+    { name: "Erdtree Blessing", tags: ["#Aegis", "#Oath"] }
+  ],
+  player: { x: -40, y: 0, vx: 0, vy: 0, hp: 1000, maxHp: 1000, mp: 500, maxMp: 500, posture: 100, parryTimer: 0, guardTimer: 0, dashTimer: 0, trail: [] },
+  boss: { name: "Training Dummy", isDummy: true, x: 135, y: 25, hp: 9999, maxHp: 9999, posture: 100, telegraph: 0, telegraphMax: 1.4, attackTimer: 3.0, seal: 1, flash: 0 },
+  ally: null,
+  vfx: [],
+  particles: [],
+  hitStop: 0,
+  shake: 0,
+  screenFlash: 0,
+  screenFlashColor: "#38bdf8",
+  damageWindow: [],
+  slots: [
+    { name: "Slot 1 — Sovereign Main", level: 42, raceIdx: 0, path: "Pathless (Unchosen)" },
+    { name: "Slot 2 — Shadow Alt", level: 28, raceIdx: 3, path: "Shadow Monarch" },
+    { name: "Slot 3 — New Adventurer", level: 1, raceIdx: 4, path: "Pathless (Unchosen)" }
+  ]
+};
+
+/* CUSTOM WEBAUDIO SOUND EFFECTS ENGINE */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function toggleAudio() {
+  state.sfxEnabled = !state.sfxEnabled;
+  const txt = state.sfxEnabled ? "ON" : "OFF";
+  document.getElementById("sfxLabel").textContent = txt;
+  const mEl = document.getElementById("menuAudioStatus");
+  if (mEl) mEl.textContent = txt;
+}
+
+function changeSfxPreset(val) {
+  state.sfxPreset = val;
+  playSfx("skill");
+}
+
+function playSfx(type) {
+  if (!state.sfxEnabled) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const pitch = state.sfxPitch * (state.sfxPreset === "astral" ? 1.25 : state.sfxPreset === "elden" ? 0.82 : 1.0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === "slash") {
+      osc.type = state.sfxPreset === "astral" ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(520 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(110 * pitch, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === "guardbreak") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(190 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(48 * pitch, now + 0.28);
+      gain.gain.setValueAtTime(0.26, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === "dash") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(240 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(640 * pitch, now + 0.12);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.start(now); osc.stop(now + 0.13);
+    } else if (type === "parry") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1180 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(1760 * pitch, now + 0.18);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === "forge") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(980 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(420 * pitch, now + 0.35);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === "bell") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(330 * pitch, now + 0.55);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+      osc.start(now); osc.stop(now + 0.56);
+    } else {
+      // Intense Sakuga Skill Burst
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(320 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(880 * pitch, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(95 * pitch, now + 0.34);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+  } catch (e) {}
+}
+
+/* START MENU -> SLOTS -> SPAWN POINT LOGIC */
+function openStartMenu() {
+  document.getElementById("startOverlay").classList.remove("hidden");
+  goMenuStep(1);
+}
+
+function goMenuStep(step) {
+  [1, 2, 3].forEach(n => {
+    document.getElementById("menuStep" + n).style.display = n === step ? "block" : "none";
+    document.getElementById("pillStep" + n).classList.toggle("active", n === step);
+  });
+  if (step === 1) renderMenuSlots();
+  if (step === 2) renderRsClassStep();
+  if (step === 3) renderSpawnOptions();
+}
+
+
+const RUNE_SLAYER_CLASSES = [
+  {
+    name: "Warrior",
+    statsLabel: "STR 5 \u2022 STA 5 \u2022 AGI 2 \u2022 INT 1 \u2022 SPI 2",
+    statPoints: { str: 5, sta: 5, agi: 2, int: 1, spi: 2 },
+    features: "Sword Training \u2022 Heavy Armor",
+    desc: "Frontline heavy armor and sword mastery\u2014tank heavy hits and deal solid melee damage.",
+    hpBonus: 280, dmgBonus: 25, color: "#60a5fa", skillId: "ignis"
+  },
+  {
+    name: "Archer",
+    statsLabel: "AGI 5 \u2022 STA 3 \u2022 SPI 3 \u2022 STR 2 \u2022 INT 2",
+    statPoints: { str: 2, sta: 3, agi: 5, int: 2, spi: 3 },
+    features: "Bow Training \u2022 Medium Armor",
+    desc: "Ranged precision and agile positioning\u2014keep distance while dealing steady damage.",
+    hpBonus: 110, dmgBonus: 30, color: "#34d399", skillId: "tidal"
+  },
+  {
+    name: "Striker",
+    statsLabel: "STA 5 \u2022 STR 5 \u2022 AGI 3 \u2022 INT 1 \u2022 SPI 1",
+    statPoints: { str: 5, sta: 5, agi: 3, int: 1, spi: 1 },
+    features: "Gauntlet Training \u2022 Light Armor",
+    desc: "Fast martial-arts & gauntlet combat\u2014high stamina and aggressive close-range strikes.",
+    hpBonus: 170, dmgBonus: 32, color: "#f97316", skillId: "shadow"
+  },
+  {
+    name: "Thief",
+    statsLabel: "AGI 5 \u2022 STR 3 \u2022 STA 3 \u2022 INT 2 \u2022 SPI 2",
+    statPoints: { str: 3, sta: 3, agi: 5, int: 2, spi: 2 },
+    features: "Dagger Training \u2022 Medium Armor",
+    desc: "Rapid daggers, evasion, and quick strikes for agile fast-paced playstyles.",
+    hpBonus: 130, dmgBonus: 28, color: "#a855f7", skillId: "blood_fang"
+  },
+  {
+    name: "Magician",
+    statsLabel: "INT 5 \u2022 SPI 4 \u2022 AGI 2 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 2, int: 5, spi: 4 },
+    features: "Staff Training \u2022 Light Armor",
+    desc: "High-burst arcane & elemental spells with strong Spirit\u2014requires good spacing.",
+    hpBonus: 90, dmgBonus: 40, color: "#38bdf8", skillId: "astral"
+  },
+  {
+    name: "Shapeshifter",
+    statsLabel: "AGI 4 \u2022 SPI 4 \u2022 STA 3 \u2022 STR 2 \u2022 INT 2",
+    statPoints: { str: 2, sta: 3, agi: 4, int: 2, spi: 4 },
+    features: "Transformation Magic \u2022 Primal Shifting",
+    desc: "Shifts forms mid-fight to adapt speed, reach, and elemental traits.",
+    hpBonus: 160, dmgBonus: 33, color: "#ec4899", skillId: "shadow"
+  },
+  {
+    name: "Beastkin Aspect",
+    statsLabel: "STR 4 \u2022 STA 4 \u2022 AGI 4 \u2022 INT 1 \u2022 SPI 2",
+    statPoints: { str: 4, sta: 4, agi: 4, int: 1, spi: 2 },
+    features: "Transformation Magic \u2022 Feral Claws",
+    desc: "Channels ferocious beast transformations for high burst and pounce mobility.",
+    hpBonus: 220, dmgBonus: 34, color: "#fb923c", skillId: "dragon_roar"
+  },
+  {
+    name: "Wyvern Morph",
+    statsLabel: "STR 5 \u2022 STA 4 \u2022 SPI 3 \u2022 AGI 2 \u2022 INT 1",
+    statPoints: { str: 5, sta: 4, agi: 2, int: 1, spi: 3 },
+    features: "Transformation Magic \u2022 Dragonic Scales",
+    desc: "Manifests draconic wings, scales, and breath surges to overwhelm bosses.",
+    hpBonus: 260, dmgBonus: 36, color: "#c084fc", skillId: "dragon_roar"
+  },
+  {
+    name: "Astral Avatar",
+    statsLabel: "INT 4 \u2022 SPI 5 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 3, int: 4, spi: 5 },
+    features: "Transformation Magic \u2022 Starlight Form",
+    desc: "Ascends into an astral vessel with amplified spell reach and spirit flow.",
+    hpBonus: 120, dmgBonus: 42, color: "#fde047", skillId: "star_rain"
+  },
+  {
+    name: "Crimson Oni-Blood",
+    statsLabel: "STR 5 \u2022 STA 4 \u2022 AGI 3 \u2022 INT 1 \u2022 SPI 2",
+    statPoints: { str: 5, sta: 4, agi: 3, int: 1, spi: 2 },
+    features: "Transformation Magic \u2022 Wrath Horns",
+    desc: "Ignites demonic oni transformation for devastating heavy cleaves and poise.",
+    hpBonus: 250, dmgBonus: 37, color: "#f43f5e", skillId: "ignis"
+  },
+  {
+    name: "Shadow Mimic",
+    statsLabel: "AGI 5 \u2022 INT 3 \u2022 SPI 3 \u2022 STR 2 \u2022 STA 2",
+    statPoints: { str: 2, sta: 2, agi: 5, int: 3, spi: 3 },
+    features: "Transformation Magic \u2022 Phantom Veil",
+    desc: "Morphs through shadow states to slip past telegraphs and strike unseen.",
+    hpBonus: 125, dmgBonus: 34, color: "#818cf8", skillId: "shadow"
+  },
+  {
+    name: "Titan Colossal",
+    statsLabel: "STA 5 \u2022 STR 5 \u2022 SPI 2 \u2022 AGI 1 \u2022 INT 2",
+    statPoints: { str: 5, sta: 5, agi: 1, int: 2, spi: 2 },
+    features: "Transformation Magic \u2022 Stone Juggernaut",
+    desc: "Grows towering titan plating that shrugs off heavy impacts and crushes foes.",
+    hpBonus: 340, dmgBonus: 29, color: "#eab308", skillId: "earth_shatter"
+  },
+  {
+    name: "Seraph Ascendant",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 3, int: 4, spi: 5 },
+    features: "Transformation Magic \u2022 Radiant Wings",
+    desc: "Unfolds celestial wings for high-spirit radiance and nimble aerial dashes.",
+    hpBonus: 140, dmgBonus: 39, color: "#fef08a", skillId: "oath_aegis"
+  },
+  {
+    name: "Abyssal Fiend",
+    statsLabel: "STR 4 \u2022 INT 4 \u2022 SPI 3 \u2022 STA 3 \u2022 AGI 1",
+    statPoints: { str: 4, sta: 3, agi: 1, int: 4, spi: 3 },
+    features: "Transformation Magic \u2022 Ruin Mantle",
+    desc: "Embraces abyssal transformation to turn dark energy into explosive strikes.",
+    hpBonus: 180, dmgBonus: 38, color: "#ef4444", skillId: "hex_ruin"
+  },
+  {
+    name: "Verdant Treant",
+    statsLabel: "STA 5 \u2022 SPI 4 \u2022 STR 3 \u2022 INT 2 \u2022 AGI 1",
+    statPoints: { str: 3, sta: 5, agi: 1, int: 2, spi: 4 },
+    features: "Transformation Magic \u2022 Bark Armor",
+    desc: "Hardens into ancient living bark with heavy vitality and steady endurance.",
+    hpBonus: 310, dmgBonus: 26, color: "#4ade80", skillId: "earth_shatter"
+  },
+  {
+    name: "Hexweaver",
+    statsLabel: "INT 5 \u2022 SPI 4 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 3, int: 5, spi: 4 },
+    features: "Debuff Magic \u2022 Curses & Jinxes",
+    desc: "Stacks weakening curses on enemies that lower defenses and amplify follow-ups.",
+    hpBonus: 110, dmgBonus: 37, color: "#a855f7", skillId: "hex_ruin"
+  },
+  {
+    name: "Venom Alchemist",
+    statsLabel: "INT 4 \u2022 AGI 4 \u2022 SPI 3 \u2022 STA 2 \u2022 STR 2",
+    statPoints: { str: 2, sta: 2, agi: 4, int: 4, spi: 3 },
+    features: "Debuff Magic \u2022 Toxin Vials",
+    desc: "Applies corrosive poisons and slow-acting toxins that wear down bosses.",
+    hpBonus: 120, dmgBonus: 35, color: "#34d399", skillId: "blood_fang"
+  },
+  {
+    name: "Frostbinder",
+    statsLabel: "INT 5 \u2022 SPI 4 \u2022 STA 3 \u2022 AGI 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 3, agi: 2, int: 5, spi: 4 },
+    features: "Debuff Magic \u2022 Chilling Rime",
+    desc: "Snares and chills targets to slow attack tempo and set up heavy finishers.",
+    hpBonus: 135, dmgBonus: 36, color: "#7dd3fc", skillId: "ice_prison"
+  },
+  {
+    name: "Blightcaller",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 STA 3 \u2022 AGI 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 3, agi: 2, int: 4, spi: 5 },
+    features: "Debuff Magic \u2022 Decay Sigils",
+    desc: "Marks foes with rot and decay sigils that sap stamina and weaken guard.",
+    hpBonus: 130, dmgBonus: 38, color: "#fb7185", skillId: "hex_ruin"
+  },
+  {
+    name: "Gravity Warlock",
+    statsLabel: "INT 5 \u2022 SPI 4 \u2022 STA 3 \u2022 STR 2 \u2022 AGI 1",
+    statPoints: { str: 2, sta: 3, agi: 1, int: 5, spi: 4 },
+    features: "Debuff Magic \u2022 Crushing Pull",
+    desc: "Warps gravity to drag enemies inward and lock down their spacing.",
+    hpBonus: 140, dmgBonus: 39, color: "#6366f1", skillId: "astral"
+  },
+  {
+    name: "Dread Inquisitor",
+    statsLabel: "STR 4 \u2022 INT 4 \u2022 SPI 3 \u2022 STA 3 \u2022 AGI 1",
+    statPoints: { str: 4, sta: 3, agi: 1, int: 4, spi: 3 },
+    features: "Debuff Magic \u2022 Judgment Seals",
+    desc: "Brands targets with fear and armor-shred seals before closing in.",
+    hpBonus: 195, dmgBonus: 34, color: "#f43f5e", skillId: "soul_pierce"
+  },
+  {
+    name: "Miasma Channeler",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 AGI 2 \u2022 STA 3 \u2022 STR 1",
+    statPoints: { str: 1, sta: 3, agi: 2, int: 4, spi: 5 },
+    features: "Debuff Magic \u2022 Fog Shroud",
+    desc: "Blankets the arena in disorienting mist that blunts enemy accuracy.",
+    hpBonus: 125, dmgBonus: 35, color: "#2dd4bf", skillId: "tidal"
+  },
+  {
+    name: "Sunder Mage",
+    statsLabel: "INT 4 \u2022 STR 4 \u2022 SPI 3 \u2022 STA 2 \u2022 AGI 2",
+    statPoints: { str: 4, sta: 2, agi: 2, int: 4, spi: 3 },
+    features: "Debuff Magic \u2022 Armor Shatter",
+    desc: "Blasts away enemy guard and poise resistance so heavy hits land harder.",
+    hpBonus: 165, dmgBonus: 37, color: "#f59e0b", skillId: "forge_fall"
+  },
+  {
+    name: "Silence Oracle",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 3, int: 4, spi: 5 },
+    features: "Debuff Magic \u2022 Null Chants",
+    desc: "Disrupts enemy spellcasts and elemental surges with resonant dampeners.",
+    hpBonus: 115, dmgBonus: 36, color: "#38bdf8", skillId: "oath_aegis"
+  },
+  {
+    name: "Nether Saboteur",
+    statsLabel: "AGI 4 \u2022 INT 4 \u2022 SPI 3 \u2022 STA 2 \u2022 STR 2",
+    statPoints: { str: 2, sta: 2, agi: 4, int: 4, spi: 3 },
+    features: "Debuff Magic \u2022 Ruin Traps",
+    desc: "Plants weakening rifts and stagger mines that punish aggressive bosses.",
+    hpBonus: 130, dmgBonus: 35, color: "#e879f9", skillId: "void_cleave"
+  },
+  {
+    name: "Chrono Warder",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 3, int: 4, spi: 5 },
+    features: "Buff Magic \u2022 Haste & Time Flow",
+    desc: "Accelerates movement, cooldown flow, and reaction speed with time magic.",
+    hpBonus: 130, dmgBonus: 33, color: "#22d3ee", skillId: "gale_dance"
+  },
+  {
+    name: "War Chanter",
+    statsLabel: "SPI 4 \u2022 STR 4 \u2022 STA 4 \u2022 AGI 2 \u2022 INT 1",
+    statPoints: { str: 4, sta: 4, agi: 2, int: 1, spi: 4 },
+    features: "Buff Magic \u2022 Battle Hymns",
+    desc: "Inspires allies and summons with rallying chants that boost attack power.",
+    hpBonus: 220, dmgBonus: 31, color: "#fbbf24", skillId: "ignis"
+  },
+  {
+    name: "Aegis Enchanter",
+    statsLabel: "SPI 5 \u2022 STA 4 \u2022 INT 3 \u2022 STR 2 \u2022 AGI 1",
+    statPoints: { str: 2, sta: 4, agi: 1, int: 3, spi: 5 },
+    features: "Buff Magic \u2022 Barrier Wards",
+    desc: "Weaves protective barriers and guard efficiency buffs for tough encounters.",
+    hpBonus: 250, dmgBonus: 27, color: "#60a5fa", skillId: "oath_aegis"
+  },
+  {
+    name: "Bloodpact Skald",
+    statsLabel: "SPI 4 \u2022 STR 4 \u2022 AGI 3 \u2022 STA 2 \u2022 INT 2",
+    statPoints: { str: 4, sta: 2, agi: 3, int: 2, spi: 4 },
+    features: "Buff Magic \u2022 Crimson Cadence",
+    desc: "Trades vitality for ferocious speed and strike-power buffs.",
+    hpBonus: 160, dmgBonus: 38, color: "#fb7185", skillId: "blood_fang"
+  },
+  {
+    name: "Sunfire Priest",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 STA 3 \u2022 STR 1 \u2022 AGI 2",
+    statPoints: { str: 1, sta: 3, agi: 2, int: 4, spi: 5 },
+    features: "Buff Magic \u2022 Dawn Blessing",
+    desc: "Calls down solar blessings that mend vitals and empower light strikes.",
+    hpBonus: 175, dmgBonus: 34, color: "#fde047", skillId: "star_rain"
+  },
+  {
+    name: "Rune Harmonizer",
+    statsLabel: "INT 4 \u2022 SPI 5 \u2022 STA 2 \u2022 AGI 2 \u2022 STR 2",
+    statPoints: { str: 2, sta: 2, agi: 2, int: 4, spi: 5 },
+    features: "Buff Magic \u2022 Glyph Resonance",
+    desc: "Engraves runes that amplify elemental damage and ether recovery.",
+    hpBonus: 140, dmgBonus: 36, color: "#38bdf8", skillId: "astral"
+  },
+  {
+    name: "Gale Tactician",
+    statsLabel: "AGI 5 \u2022 SPI 4 \u2022 INT 2 \u2022 STA 2 \u2022 STR 2",
+    statPoints: { str: 2, sta: 2, agi: 5, int: 2, spi: 4 },
+    features: "Buff Magic \u2022 Windstride",
+    desc: "Infuses footwork with tailwinds for rapid repositioning and evasion.",
+    hpBonus: 135, dmgBonus: 32, color: "#34d399", skillId: "gale_dance"
+  },
+  {
+    name: "Ironbark Druid",
+    statsLabel: "STA 5 \u2022 SPI 4 \u2022 STR 3 \u2022 INT 2 \u2022 AGI 1",
+    statPoints: { str: 3, sta: 5, agi: 1, int: 2, spi: 4 },
+    features: "Buff Magic \u2022 Grove Fortitude",
+    desc: "Strengthens skin and stamina recovery through ancient nature magic.",
+    hpBonus: 300, dmgBonus: 28, color: "#4ade80", skillId: "earth_shatter"
+  },
+  {
+    name: "Starlight Weaver",
+    statsLabel: "INT 5 \u2022 SPI 5 \u2022 AGI 2 \u2022 STA 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 2, agi: 2, int: 5, spi: 5 },
+    features: "Buff Magic \u2022 Astral Aegis",
+    desc: "Wraps the caster in starlight wards that boost spell potency and poise.",
+    hpBonus: 130, dmgBonus: 40, color: "#c084fc", skillId: "astral"
+  },
+  {
+    name: "Oathkeeper Paladin",
+    statsLabel: "STA 5 \u2022 STR 4 \u2022 SPI 4 \u2022 AGI 1 \u2022 INT 1",
+    statPoints: { str: 4, sta: 5, agi: 1, int: 1, spi: 4 },
+    features: "Buff Magic \u2022 Sacred Vow",
+    desc: "Combines heavy plate with sacred buffs that bolster defense and resolve.",
+    hpBonus: 290, dmgBonus: 29, color: "#facc15", skillId: "oath_aegis"
+  },
+  {
+    name: "Spellblade",
+    statsLabel: "STR 4 \u2022 INT 4 \u2022 AGI 3 \u2022 STA 2 \u2022 SPI 2",
+    statPoints: { str: 4, sta: 2, agi: 3, int: 4, spi: 2 },
+    features: "Blade & Arcane \u2022 Enchanted Edge",
+    desc: "Blends close-quarters swordplay with elemental blade bursts.",
+    hpBonus: 175, dmgBonus: 38, color: "#38bdf8", skillId: "ignis"
+  },
+  {
+    name: "Shadow Monarch",
+    statsLabel: "AGI 5 \u2022 INT 3 \u2022 SPI 4 \u2022 STR 2 \u2022 STA 1",
+    statPoints: { str: 2, sta: 1, agi: 5, int: 3, spi: 4 },
+    features: "Shadow & Summon \u2022 Umbral Step",
+    desc: "Executes rapid shadow strikes and commands dark spirit allies.",
+    hpBonus: 135, dmgBonus: 37, color: "#a855f7", skillId: "shadow"
+  },
+  {
+    name: "Runesmith",
+    statsLabel: "STR 4 \u2022 INT 4 \u2022 STA 3 \u2022 SPI 2 \u2022 AGI 2",
+    statPoints: { str: 4, sta: 3, agi: 2, int: 4, spi: 2 },
+    features: "Smithing & Runes \u2022 Anvil Slams",
+    desc: "Hammers out heavy shockwaves and tempers weapons mid-battle.",
+    hpBonus: 210, dmgBonus: 36, color: "#fb923c", skillId: "forge_fall"
+  },
+  {
+    name: "Tidecaller",
+    statsLabel: "INT 4 \u2022 SPI 4 \u2022 AGI 3 \u2022 STA 2 \u2022 STR 2",
+    statPoints: { str: 2, sta: 2, agi: 3, int: 4, spi: 4 },
+    features: "Hydro Magic \u2022 Torrent Lances",
+    desc: "Commands piercing water lances and flowing crowd-control waves.",
+    hpBonus: 145, dmgBonus: 36, color: "#06b6d4", skillId: "tidal"
+  },
+  {
+    name: "Storm Lancer",
+    statsLabel: "AGI 4 \u2022 STR 4 \u2022 SPI 3 \u2022 STA 2 \u2022 INT 2",
+    statPoints: { str: 4, sta: 2, agi: 4, int: 2, spi: 3 },
+    features: "Polearm & Lightning \u2022 Sky Thrusts",
+    desc: "Dashes in with lightning-charged thrusts and nimble lunges.",
+    hpBonus: 165, dmgBonus: 35, color: "#22d3ee", skillId: "counter_riposte"
+  },
+  {
+    name: "Soul Reaper",
+    statsLabel: "STR 4 \u2022 SPI 4 \u2022 AGI 3 \u2022 STA 2 \u2022 INT 2",
+    statPoints: { str: 4, sta: 2, agi: 3, int: 2, spi: 4 },
+    features: "Scythe & Spirit \u2022 Soul Cleave",
+    desc: "Reaps spirit energy on hits to sustain momentum in long fights.",
+    hpBonus: 175, dmgBonus: 37, color: "#f43f5e", skillId: "soul_pierce"
+  },
+  {
+    name: "Void Duelist",
+    statsLabel: "AGI 5 \u2022 STR 3 \u2022 INT 3 \u2022 SPI 2 \u2022 STA 2",
+    statPoints: { str: 3, sta: 2, agi: 5, int: 3, spi: 2 },
+    features: "Rift Blade \u2022 Dimension Cuts",
+    desc: "Slices through space with quick dashes and precision counter-slashes.",
+    hpBonus: 140, dmgBonus: 36, color: "#e879f9", skillId: "void_cleave"
+  },
+  {
+    name: "Spirit Summoner",
+    statsLabel: "SPI 5 \u2022 INT 4 \u2022 STA 3 \u2022 AGI 2 \u2022 STR 1",
+    statPoints: { str: 1, sta: 3, agi: 2, int: 4, spi: 5 },
+    features: "Summoning \u2022 Spirit Vanguard",
+    desc: "Calls forth spirit companions and astral pulses to pressure bosses.",
+    hpBonus: 150, dmgBonus: 35, color: "#818cf8", skillId: "astral"
+  },
+  {
+    name: "Flame Dancer",
+    statsLabel: "AGI 4 \u2022 INT 4 \u2022 SPI 3 \u2022 STR 2 \u2022 STA 2",
+    statPoints: { str: 2, sta: 2, agi: 4, int: 4, spi: 3 },
+    features: "Pyromancy & Dance \u2022 Ember Whirl",
+    desc: "Weaves acrobatic evasions with fiery close-range combos.",
+    hpBonus: 145, dmgBonus: 37, color: "#f97316", skillId: "ignis"
+  },
+  {
+    name: "Bastion Knight",
+    statsLabel: "STA 5 \u2022 STR 4 \u2022 SPI 3 \u2022 AGI 1 \u2022 INT 2",
+    statPoints: { str: 4, sta: 5, agi: 1, int: 2, spi: 3 },
+    features: "Tower Shield \u2022 Counter Guard",
+    desc: "Absorbs punishing boss patterns and punishes openings with heavy slams.",
+    hpBonus: 320, dmgBonus: 28, color: "#60a5fa", skillId: "earth_shatter"
+  },
+  {
+    name: "Phantom Ranger",
+    statsLabel: "AGI 5 \u2022 INT 3 \u2022 SPI 3 \u2022 STR 2 \u2022 STA 2",
+    statPoints: { str: 2, sta: 2, agi: 5, int: 3, spi: 3 },
+    features: "Ranged & Veil \u2022 Phase Shots",
+    desc: "Fires elusive shots while keeping mobile spacing from danger.",
+    hpBonus: 125, dmgBonus: 34, color: "#34d399", skillId: "tidal"
+  },
+  {
+    name: "Blood Knight",
+    statsLabel: "STR 5 \u2022 STA 4 \u2022 SPI 3 \u2022 AGI 2 \u2022 INT 1",
+    statPoints: { str: 5, sta: 4, agi: 2, int: 1, spi: 3 },
+    features: "Crimson Arts \u2022 Sanguine Edge",
+    desc: "Fights aggressively up close with crimson strikes and high stamina.",
+    hpBonus: 240, dmgBonus: 35, color: "#ef4444", skillId: "blood_fang"
+  },
+  {
+    name: "Astral Monk",
+    statsLabel: "AGI 4 \u2022 STR 4 \u2022 SPI 4 \u2022 STA 2 \u2022 INT 1",
+    statPoints: { str: 4, sta: 2, agi: 4, int: 1, spi: 4 },
+    features: "Martial & Astral \u2022 Palm Bursts",
+    desc: "Combines rapid hand-to-hand strikes with star-charged shockwaves.",
+    hpBonus: 170, dmgBonus: 36, color: "#fde047", skillId: "counter_riposte"
+  },
+  {
+    name: "Calamity Breaker",
+    statsLabel: "STR 5 \u2022 INT 4 \u2022 SPI 3 \u2022 STA 2 \u2022 AGI 1",
+    statPoints: { str: 5, sta: 2, agi: 1, int: 4, spi: 3 },
+    features: "Sealbreaker \u2022 Cataclysm Blows",
+    desc: "Channels overwhelming offensive power built for shattering boss seals.",
+    hpBonus: 200, dmgBonus: 42, color: "#fb923c", skillId: "forge_fall"
+  },
+  {
+    name: "Chrono Blade",
+    statsLabel: "AGI 5 \u2022 INT 4 \u2022 SPI 3 \u2022 STR 2 \u2022 STA 1",
+    statPoints: { str: 2, sta: 1, agi: 5, int: 4, spi: 3 },
+    features: "Time & Sword \u2022 Warp Strikes",
+    desc: "Blinks around targets for rapid precision cuts and burst finishers.",
+    hpBonus: 135, dmgBonus: 38, color: "#38bdf8", skillId: "void_cleave"
+  }
+];
+
+const RS_STARTER_ABILITIES = ["Slashing Strike", "Crescent Cleave", "Aegis Riposte", "Arcane Bolt"];
+state.rsClassIdx = 0;
+state.rsAbility = "Slashing Strike";
+state.cameraMode = "3rd-Person KBM";
+state.player.blocking = false;
+state.wipePendingIdx = null;
+state.slots = [
+  { name: "Vex", level: 12, raceIdx: 4, className: "Warrior", path: "Blade Sovereign" },
+  { name: "Kael", level: 1, raceIdx: 1, className: "Striker", path: "Pathless (Unchosen)" },
+  { name: "Lyra", level: 1, raceIdx: 6, className: "Magician", path: "Pathless (Unchosen)" }
+];
+
+let fKeyDown = false;
+
+function pressFBlockParry() {
+  // Tap triggers parry window; holding F keeps blocking
+  state.player.parryTimer = 0.45;
+  state.player.blocking = true;
+  playSfx("parry");
+  spawnShockwave(state.player.x, state.player.y, "#22d3ee", 70);
+}
+
+function releaseFBlock() {
+  state.player.blocking = false;
+}
+
+function promptWipeSlot(idx) {
+  state.wipePendingIdx = idx;
+  const sl = state.slots[idx];
+  document.getElementById("wipeConfirmBox").style.display = "block";
+  document.getElementById("wipeTargetLabel").textContent = `Slot ${idx + 1} (${sl.name})`;
+  document.getElementById("wipeExpectedName").textContent = sl.name;
+  document.getElementById("wipeNameInput").value = "";
+  document.getElementById("wipeNameInput").focus();
+}
+
+function cancelWipeSlot() {
+  state.wipePendingIdx = null;
+  document.getElementById("wipeConfirmBox").style.display = "none";
+}
+
+function confirmWipeSlot() {
+  const idx = state.wipePendingIdx;
+  if (idx === null || idx === undefined) return;
+  const expected = state.slots[idx].name;
+  const typed = document.getElementById("wipeNameInput").value.trim();
+  if (typed.toLowerCase() !== expected.toLowerCase()) {
+    logMsg(`Type "${expected}" to confirm wiping Slot ${idx + 1}.`);
+    return;
+  }
+  state.slots[idx] = { name: `Adventurer${idx + 1}`, level: 1, raceIdx: 4, className: "Unchosen", path: "Pathless (Unchosen)" };
+  state.wipePendingIdx = null;
+  document.getElementById("wipeConfirmBox").style.display = "none";
+  playSfx("guardbreak");
+  renderMenuSlots();
+  renderCharacterTab();
+  logMsg(`Wiped Slot ${idx + 1}! Ready to choose a new class.`);
+}
+
+function renderRsClassStep() {
+  const grid = document.getElementById("rsClassGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  RUNE_SLAYER_CLASSES.forEach((cls, idx) => {
+    const card = document.createElement("div");
+    card.className = "spawn-card" + (state.rsClassIdx === idx ? " selected" : "");
+    card.innerHTML = `
+      <h4 style="color:${cls.color};">${cls.name}</h4>
+      <div style="font-size:11px;color:#fff;margin-bottom:3px;">${cls.statsLabel}</div>
+      <div style="font-size:10px;color:var(--gold);margin-bottom:4px;">${cls.features}</div>
+      <p>${cls.desc}</p>
+    `;
+    card.onclick = () => {
+      state.rsClassIdx = idx;
+      const chosen = RUNE_SLAYER_CLASSES[idx];
+      state.slots[state.activeSlotIdx].className = chosen.name;
+      state.rsStatPoints = { ...chosen.statPoints };
+      state.player.maxHp = 1000 + chosen.hpBonus + (chosen.statPoints.sta * 20);
+      state.player.hp = state.player.maxHp;
+      playSfx("parry");
+      renderRsClassStep();
+    };
+    grid.appendChild(card);
+  });
+
+  const abList = document.getElementById("rsAbilityList");
+  if (abList) {
+    abList.innerHTML = "";
+    RS_STARTER_ABILITIES.forEach(ab => {
+      const chip = document.createElement("div");
+      chip.className = "chip" + (state.rsAbility === ab ? " active" : "");
+      chip.textContent = ab;
+      chip.onclick = () => {
+        state.rsAbility = ab;
+        renderRsClassStep();
+      };
+      abList.appendChild(chip);
+    });
+  }
+}
+
+function renderMenuSlots() {
+  const list = document.getElementById("menuSlotsList");
+  list.innerHTML = "";
+  state.slots.forEach((sl, idx) => {
+    const div = document.createElement("div");
+    div.className = "slot-card" + (state.activeSlotIdx === idx ? " selected" : "");
+    div.innerHTML = `
+      <div>
+        <strong style="color:#fff;font-size:13px;">Slot ${idx + 1}: ${sl.name}</strong>
+        <div style="font-size:11px;color:var(--muted);">Lv.${sl.level} • Class: <span style="color:var(--gold);">${sl.className || "Warrior"}</span> • ${RACES[sl.raceIdx].name}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn primary" onclick="selectMenuSlot(${idx})">${state.activeSlotIdx === idx ? "Selected ✓" : "Select Slot"}</button>
+        <button class="btn danger" onclick="promptWipeSlot(${idx})">Wipe</button>
+      </div>`;
+    list.appendChild(div);
+  });
+
+  const rList = document.getElementById("menuRaceList");
+  rList.innerHTML = "";
+  RACES.forEach((r, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.raceIdx === idx ? " active" : "");
+    chip.textContent = r.name;
+    chip.onclick = () => {
+      state.raceIdx = idx;
+      state.slots[state.activeSlotIdx].raceIdx = idx;
+      renderMenuSlots();
+      renderCharacterTab();
+    };
+    rList.appendChild(chip);
+  });
+
+  const pList = document.getElementById("menuPathList");
+  pList.innerHTML = "";
+  PATHS.forEach(p => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.path === p ? " active" : "");
+    chip.textContent = p;
+    chip.onclick = () => {
+      state.path = p;
+      state.slots[state.activeSlotIdx].path = p;
+      renderMenuSlots();
+      renderCharacterTab();
+    };
+    pList.appendChild(chip);
+  });
+}
+
+function selectMenuSlot(idx) {
+  state.activeSlotIdx = idx;
+  const sl = state.slots[idx];
+  state.raceIdx = sl.raceIdx;
+  state.path = sl.path;
+  playSfx("dash");
+  renderMenuSlots();
+  renderCharacterTab();
+}
+
+function resetSlot(idx) {
+  state.slots[idx] = { name: `Slot ${idx + 1} — Fresh Start`, level: 1, raceIdx: 0, path: "Pathless (Unchosen)" };
+  if (state.activeSlotIdx === idx) {
+    state.raceIdx = 0;
+    state.path = "Pathless (Unchosen)";
+  }
+  renderMenuSlots();
+  renderCharacterTab();
+}
+
+function addExtraSlot() {
+  const n = state.slots.length + 1;
+  state.slots.push({ name: `Slot ${n} — Custom Slot`, level: 1, raceIdx: 4, path: "Pathless (Unchosen)" });
+  renderMenuSlots();
+  renderCharacterTab();
+}
+
+function renderSpawnOptions() {
+  const grid = document.getElementById("spawnPointsGrid");
+  grid.innerHTML = "";
+  SPAWN_OPTIONS.forEach((sp, idx) => {
+    const card = document.createElement("div");
+    card.className = "spawn-card" + (state.selectedSpawnIdx === idx ? " selected" : "");
+    card.innerHTML = `<h4>${sp.title}</h4><p>${sp.desc}</p>`;
+    card.onclick = () => {
+      state.selectedSpawnIdx = idx;
+      playSfx("dash");
+      renderSpawnOptions();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function enterWorldFromMenu() {
+  const sp = SPAWN_OPTIONS[state.selectedSpawnIdx];
+  state.regionIdx = sp.regionIdx;
+  state.biomeIdx = sp.biomeIdx;
+  state.boss.isDummy = sp.isDummy;
+  state.boss.name = sp.isDummy ? "Training Dummy" : `Calamity #${state.boss.seal}`;
+  state.boss.maxHp = sp.isDummy ? 9999 : 4500;
+  state.boss.hp = state.boss.maxHp;
+  state.player.x = -50;
+  state.player.y = 0;
+  document.getElementById("startOverlay").classList.add("hidden");
+  updateLocationHeader();
+  renderWorldTab();
+  renderCharacterTab();
+  playSfx("bell");
+  spawnShockwave(state.player.x, state.player.y, "#38bdf8", 160);
+  logMsg(`Spawned at ${sp.title} using ${state.slots[state.activeSlotIdx].name}!`);
+}
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+/* MOUSE CONTROLS ON CANVAS: M1 = BASIC ATTACK, M2 = GUARD-BREAK */
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("mousedown", e => {
+  if (e.button === 0) {
+    basicAttack();
+  } else if (e.button === 2) {
+    heavyAttack();
+  }
+});
+
+function logMsg(txt) {
+  const el = document.getElementById("combatLog");
+  el.innerHTML = `<div>• ${txt}</div>` + el.innerHTML;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  btn.classList.add("active");
+}
+
+function toggleCamera() {
+  state.cameraMode = state.cameraMode === "ISO 2.5D" ? "3rd-Person KBM" : "ISO 2.5D";
+  document.getElementById("camLabel").textContent = state.cameraMode;
+  logMsg(`Switched camera to ${state.cameraMode}`);
+}
+
+function setDir(dx, dy) {
+  const spd = state.mounted ? 270 : 185;
+  state.player.vx = dx * spd;
+  state.player.vy = dy * spd;
+}
+
+/* KEYBOARD CONTROLS: Q = DASH, R = GUARD-BREAK, F = PARRY, G = GUARD, T = TRANSFORM, 1-5 = SKILLS */
+const keys = {};
+window.addEventListener("keydown", e => {
+  if (!document.getElementById("startOverlay").classList.contains("hidden")) return;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (e.key === "1") castSkillByIndex(0);
+  if (e.key === "2") castSkillByIndex(1);
+  if (e.key === "3") castSkillByIndex(2);
+  if (e.key === "4") castSkillByIndex(3);
+  if (e.key === "5") castSkillByIndex(4);
+  if (k === "q") doDash();
+  if (k === "r") heavyAttack();
+  if (k === "f" && !fKeyDown) { fKeyDown = true; pressFBlockParry(); }
+  if (k === "g") triggerGuard();
+  if (k === "t") toggleTransform();
+  if (k === "b") triggerBell();
+  if (k === "v") triggerDualTech();
+});
+window.addEventListener("keyup", e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === "f") { fKeyDown = false; releaseFBlock(); } });
+
+/* INTENSE SAKUGA & OVERGEARED PARTICLE / SHOCKWAVE SYSTEM */
+function spawnParticles(x, y, color, count = 24, speed = 220) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const spd = speed * (0.4 + Math.random() * 0.8);
+    state.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      color,
+      size: 2 + Math.random() * 3.5,
+      life: 0.35 + Math.random() * 0.35,
+      maxLife: 0.7
+    });
+  }
+}
+
+function spawnShockwave(x, y, color, radius = 140) {
+  state.vfx.push({ type: "ring", x, y, color, radius, t: 0, duration: 0.48 });
+  state.vfx.push({ type: "ring", x, y, color: "#ffffff", radius: radius * 0.65, t: 0, duration: 0.32 });
+  spawnParticles(x, y, color, 22, 240);
+}
+
+function spawnSakugaSlash(x, y, color, radius = 115) {
+  state.vfx.push({ type: "slash", x, y, color, radius, t: 0, duration: 0.35 });
+  state.vfx.push({ type: "slash", x: x + 8, y: y - 6, color: "#ffffff", radius: radius * 0.85, t: 0, duration: 0.26 });
+  spawnParticles(x, y, color, 18, 260);
+}
+
+function triggerScreenFlash(color, intensity = 0.25) {
+  state.screenFlash = intensity;
+  state.screenFlashColor = color;
+}
+
+function recordDamage(amt) {
+  const now = performance.now();
+  state.damageWindow.push({ t: now, amt });
+  state.boss.flash = 0.14;
+  if (state.boss.isDummy) {
+    state.boss.hp = Math.max(1, state.boss.hp - amt);
+    if (state.boss.hp <= 150) state.boss.hp = state.boss.maxHp;
+    return;
+  }
+  state.boss.hp = Math.max(0, state.boss.hp - amt);
+  if (state.boss.hp === 0) {
+    state.hitStop = 0.14;
+    state.shake = 16;
+    triggerScreenFlash("#facc15", 0.35);
+    spawnShockwave(state.boss.x, state.boss.y, "#facc15", 220);
+    playSfx("bell");
+    logMsg(`Calamity Seal #${state.boss.seal} shattered! Drop: Lore Relic & Astral Shard.`);
+    state.boss.seal = (state.boss.seal % 7) + 1;
+    state.boss.name = `Calamity #${state.boss.seal}`;
+    state.boss.maxHp += 1200;
+    state.boss.hp = state.boss.maxHp;
+  }
+}
+
+function basicAttack() {
+  playSfx("slash");
+  const dist = Math.hypot(state.boss.x - state.player.x, state.boss.y - state.player.y);
+  spawnSakugaSlash(state.player.x + 32, state.player.y, "#38bdf8", 95);
+  if (dist < 145) {
+    recordDamage(105 + state.weaponPlus * 14);
+    spawnParticles(state.boss.x, state.boss.y, "#38bdf8", 16, 210);
+    state.shake = 6;
+  }
+}
+
+function heavyAttack() {
+  playSfx("guardbreak");
+  const dist = Math.hypot(state.boss.x - state.player.x, state.boss.y - state.player.y);
+  spawnSakugaSlash(state.player.x + 38, state.player.y, "#f59e0b", 135);
+  spawnShockwave(state.player.x + 35, state.player.y, "#f59e0b", 110);
+  triggerScreenFlash("#f59e0b", 0.18);
+  if (dist < 160) {
+    recordDamage(215 + state.weaponPlus * 20);
+    state.boss.posture = Math.max(0, state.boss.posture - 40);
+    state.hitStop = 0.07;
+    state.shake = 12;
+    spawnParticles(state.boss.x, state.boss.y, "#f59e0b", 28, 300);
+    if (state.boss.posture === 0) {
+      logMsg("STAGGER GUARD-BREAK! Critical Riposte unleashed!");
+      recordDamage(460);
+      spawnShockwave(state.boss.x, state.boss.y, "#ef4444", 180);
+      state.boss.posture = 100;
+    }
+  }
+}
+
+function triggerParry() { pressFBlockParry(); setTimeout(releaseFBlock, 350); } function _unusedParry() {
+  playSfx("parry");
+  state.player.parryTimer = 0.5;
+  spawnShockwave(state.player.x, state.player.y, "#22d3ee", 75);
+  logMsg("Parry stance active!");
+}
+
+function triggerGuard() {
+  playSfx("dash");
+  state.player.guardTimer = 1.25;
+  spawnShockwave(state.player.x, state.player.y, "#facc15", 80);
+}
+
+function doDash() {
+  playSfx("dash");
+  state.player.dashTimer = 0.25;
+  const dx = state.player.vx || 220;
+  const dy = state.player.vy || 0;
+  for (let i = 1; i <= 4; i++) {
+    state.player.trail.push({ x: state.player.x + dx * 0.06 * i, y: state.player.y + dy * 0.06 * i, alpha: 0.55 - i * 0.1 });
+  }
+  state.player.x += dx * 0.34;
+  state.player.y += dy * 0.34;
+  spawnShockwave(state.player.x, state.player.y, "#38bdf8", 65);
+}
+
+function toggleTransform() {
+  state.transformed = !state.transformed;
+  playSfx("skill");
+  triggerScreenFlash(state.transformed ? "#ef4444" : "#38bdf8", 0.28);
+  spawnShockwave(state.player.x, state.player.y, state.transformed ? "#ef4444" : "#38bdf8", 170);
+  state.shake = 11;
+  logMsg(state.transformed ? "Transformation Magic ACTIVATED!" : "Returned to base Sovereign form.");
+}
+
+function useFlask() {
+  if (state.flasks <= 0) return logMsg("No Flask charges left — rest at a Site of Grace!");
+  state.flasks--;
+  playSfx("parry");
+  document.getElementById("flaskCount").textContent = state.flasks;
+  state.player.hp = Math.min(state.player.maxHp, state.player.hp + 450);
+  state.player.mp = Math.min(state.player.maxMp, state.player.mp + 250);
+  spawnShockwave(state.player.x, state.player.y, "#10b981", 90);
+}
+
+function toggleMount() {
+  state.mounted = !state.mounted;
+  playSfx("dash");
+  logMsg(state.mounted ? "Summoned Spectral Steed!" : "Dismissed Spectral Steed.");
+}
+
+function summonSpiritAsh() {
+  playSfx("bell");
+  state.ally = { name: "Mimic Officer", x: state.player.x - 45, y: state.player.y + 25 };
+  spawnShockwave(state.ally.x, state.ally.y, "#a855f7", 95);
+  logMsg("Spirit Ash Officer summoned to the field!");
+}
+
+function restAtGrace() {
+  playSfx("bell");
+  state.flasks = 5;
+  document.getElementById("flaskCount").textContent = state.flasks;
+  state.player.hp = state.player.maxHp;
+  state.player.mp = state.player.maxMp;
+  spawnShockwave(state.player.x, state.player.y, "#facc15", 135);
+  logMsg("Rested at Site of Lost Grace — Vitals & Flasks restored.");
+}
+
+function triggerBell() {
+  playSfx("bell");
+  triggerScreenFlash("#fde047", 0.26);
+  spawnShockwave(state.player.x, state.player.y, "#fde047", 230);
+  recordDamage(360);
+  state.shake = 14;
+  logMsg("Resonance Bell chimed across the realm!");
+}
+
+function triggerDualTech() {
+  playSfx("skill");
+  triggerScreenFlash("#38bdf8", 0.3);
+  state.vfx.push({ type: "beam", x: state.boss.x, y: state.boss.y, color: "#38bdf8", radius: 240, t: 0, duration: 0.55 });
+  spawnShockwave(state.boss.x, state.boss.y, "#a855f7", 175);
+  recordDamage(520);
+  state.hitStop = 0.09;
+  state.shake = 14;
+  logMsg("Dual-Tech Sovereign & Officer Ultimate!");
+}
+
+function spawnBoss() {
+  state.boss.isDummy = !state.boss.isDummy;
+  if (state.boss.isDummy) {
+    state.boss.name = "Training Dummy";
+    state.boss.maxHp = 9999;
+    state.boss.hp = 9999;
+    logMsg("Switched target to Immortal Training Dummy.");
+  } else {
+    state.boss.name = `Calamity #${state.boss.seal}`;
+    state.boss.maxHp = 4500;
+    state.boss.hp = 4500;
+    logMsg(`Summoned ${state.boss.name}!`);
+  }
+}
+
+function castSkillByIndex(idx) {
+  const id = state.equippedSkills[idx];
+  const sk = ALL_SKILLS.find(s => s.id === id);
+  if (!sk) return;
+  const now = performance.now() / 1000;
+  if ((state.cooldowns[sk.id] || 0) > now) return;
+  if (state.player.mp < sk.cost) return logMsg("Not enough Ether!");
+  state.player.mp -= sk.cost;
+  state.cooldowns[sk.id] = now + sk.cd;
+  playSfx("skill");
+  triggerScreenFlash(sk.color, 0.22);
+  if (sk.type === "slash") spawnSakugaSlash(state.boss.x, state.boss.y, sk.color, 145);
+  else if (sk.type === "ring") spawnShockwave(state.boss.x, state.boss.y, sk.color, 165);
+  else {
+    state.vfx.push({ type: "beam", x: state.boss.x, y: state.boss.y, color: sk.color, radius: 180, t: 0, duration: 0.45 });
+    spawnParticles(state.boss.x, state.boss.y, sk.color, 26, 280);
+  }
+  const mult = state.transformed ? 1.45 : 1.0;
+  recordDamage(Math.round((sk.dmg + state.weaponPlus * 12) * mult));
+  state.shake = 9;
+}
+
+function applyPreset(tag) {
+  const prioritized = ALL_SKILLS.filter(s => s.tag === tag).concat(ALL_SKILLS.filter(s => s.tag !== tag));
+  state.equippedSkills = prioritized.slice(0, 15).map(s => s.id);
+  renderSkillBar();
+  renderSkillsTab();
+  playSfx("parry");
+  spawnShockwave(state.player.x, state.player.y, "#38bdf8", 105);
+  logMsg(`Swapped 15-skill bar to ${tag} preset.`);
+}
+
+function renderSkillBar() {
+  const bar = document.getElementById("skillBar");
+  bar.innerHTML = "";
+  state.equippedSkills.slice(0, 10).forEach((id, i) => {
+    const sk = ALL_SKILLS.find(s => s.id === id);
+    if (!sk) return;
+    const div = document.createElement("div");
+    div.className = "skill-slot";
+    div.innerHTML = `<strong>${i < 5 ? `[${i+1}] ` : ""}${sk.name}</strong><div style="color:${sk.color};font-size:9px;">${sk.cd}s • ${sk.dmg} DMG</div>`;
+    div.onclick = () => castSkillByIndex(i);
+    bar.appendChild(div);
+  });
+}
+
+function renderSkillsTab() {
+  document.getElementById("equippedCount").textContent = state.equippedSkills.length;
+  const list = document.getElementById("allSkillsList");
+  list.innerHTML = "";
+  ALL_SKILLS.forEach(sk => {
+    const active = state.equippedSkills.includes(sk.id);
+    const chip = document.createElement("div");
+    chip.className = "chip" + (active ? " active" : "");
+    chip.textContent = `${sk.name} (${sk.tag})`;
+    chip.onclick = () => {
+      if (active) state.equippedSkills = state.equippedSkills.filter(x => x !== sk.id);
+      else if (state.equippedSkills.length < 15) state.equippedSkills.push(sk.id);
+      else logMsg("15-Active-Skill cap reached! Unequip a skill first.");
+      renderSkillBar();
+      renderSkillsTab();
+    };
+    list.appendChild(chip);
+  });
+
+  const pList = document.getElementById("passivesList");
+  pList.innerHTML = "";
+  const counts = {};
+  state.passives.forEach(p => {
+    p.tags.forEach(t => counts[t] = (counts[t] || 0) + 1);
+    const chip = document.createElement("div");
+    chip.className = "chip active";
+    chip.textContent = `${p.name} [${p.tags.join(" ")}]`;
+    pList.appendChild(chip);
+  });
+  const res = Object.entries(counts).filter(([, c]) => c >= 2).map(([t, c]) => `${t} Tier ${Math.floor(c/2)} (+${c*8}% Power)`).join(" • ");
+  document.getElementById("resonanceSummary").textContent = res || "Stack 2+ matching tags to trigger Resonance Bonuses!";
+}
+
+function draftPassive() {
+  const pick = PASSIVE_POOL[Math.floor(Math.random() * PASSIVE_POOL.length)];
+  state.passives.push(pick);
+  playSfx("parry");
+  renderSkillsTab();
+  logMsg(`Acquired unlimited passive: ${pick.name}`);
+}
+
+function renderWorldTab() {
+  const rList = document.getElementById("regionList");
+  rList.innerHTML = "";
+  REGIONS.forEach((r, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.regionIdx === idx ? " active" : "");
+    chip.textContent = r.name;
+    chip.onclick = () => { state.regionIdx = idx; state.biomeIdx = 0; updateLocationHeader(); renderWorldTab(); };
+    rList.appendChild(chip);
+  });
+
+  const bList = document.getElementById("biomeList");
+  bList.innerHTML = "";
+  REGIONS[state.regionIdx].biomes.forEach((b, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.biomeIdx === idx ? " active" : "");
+    chip.textContent = b;
+    chip.onclick = () => {
+      state.biomeIdx = idx;
+      state.boss.isDummy = b === "Kingdom Training Grounds";
+      state.boss.name = state.boss.isDummy ? "Training Dummy" : `Calamity #${state.boss.seal}`;
+      updateLocationHeader();
+      renderWorldTab();
+    };
+    bList.appendChild(chip);
+  });
+
+  const sList = document.getElementById("serverList");
+  sList.innerHTML = "";
+  for (let i = 1; i <= 10; i++) {
+    const sName = `Server ${String(i).padStart(2, "0")}`;
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.server === sName ? " active" : "");
+    chip.textContent = `${sName} (${12 + i * 3}/40)`;
+    chip.onclick = () => { state.server = sName; updateLocationHeader(); renderWorldTab(); };
+    sList.appendChild(chip);
+  }
+}
+
+function joinPrivateServer() {
+  const code = document.getElementById("privateCodeInput").value.trim() || "SOVEREIGN-777";
+  state.server = `Private [${code}]`;
+  updateLocationHeader();
+  renderWorldTab();
+  playSfx("bell");
+  logMsg(`Connected to Private Sovereign Server (${code}).`);
+}
+
+function updateLocationHeader() {
+  const reg = REGIONS[state.regionIdx];
+  const bio = reg.biomes[state.biomeIdx];
+  document.getElementById("headerSub").textContent = `${reg.name} • ${bio} • ${state.server}`;
+  document.getElementById("zoneBadge").textContent = `Zone: ${bio} (${state.server})`;
+}
+
+function overgearedForge() {
+  state.weaponPlus++;
+  playSfx("forge");
+  triggerScreenFlash("#f59e0b", 0.28);
+  const grades = ["Rare", "Epic", "Unique", "Legendary", "Mythic Overgeared"];
+  state.weaponGrade = grades[Math.min(grades.length - 1, Math.floor(state.weaponPlus / 3))];
+  document.getElementById("weaponName").textContent = `Mythic Greatsword +${state.weaponPlus}`;
+  document.getElementById("weaponGrade").textContent = state.weaponGrade;
+  spawnShockwave(state.player.x, state.player.y, "#f59e0b", 160);
+  logMsg(`Overgeared Anvil Strike! Weapon upgraded to +${state.weaponPlus} (${state.weaponGrade}).`);
+}
+
+function cycleAshOfWar() {
+  const ashes = ["Golden Vow Slash", "Bloodhound Step", "Lion's Claw", "Moonveil Transient", "Waterfowl Dance"];
+  state.ashOfWar = ashes[(ashes.indexOf(state.ashOfWar) + 1) % ashes.length];
+  playSfx("parry");
+  logMsg(`Infused Ash of War: ${state.ashOfWar}`);
+}
+
+function mixPhysick() {
+  state.player.maxHp += 100;
+  state.player.hp = state.player.maxHp;
+  playSfx("parry");
+  logMsg("Drank Wondrous Physick: Max HP +100 & Full Restore!");
+}
+
+function renderCharacterTab() {
+  const rList = document.getElementById("raceList");
+  rList.innerHTML = "";
+  RACES.forEach((r, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.raceIdx === idx ? " active" : "");
+    chip.textContent = r.name;
+    chip.onclick = () => { state.raceIdx = idx; renderCharacterTab(); };
+    rList.appendChild(chip);
+  });
+
+  const pList = document.getElementById("pathList");
+  pList.innerHTML = "";
+  PATHS.forEach(p => {
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state.path === p ? " active" : "");
+    chip.textContent = p;
+    chip.onclick = () => { state.path = p; renderCharacterTab(); logMsg(`Selected Path: ${p}`); };
+    pList.appendChild(chip);
+  });
+
+  const sc = document.getElementById("saveSlotsContainer");
+  sc.innerHTML = "";
+  state.slots.forEach((sl, idx) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;";
+    row.innerHTML = `<span><strong>${sl.name}</strong> (Lv.${sl.level} • ${sl.path})</span>
+      <span style="display:flex;gap:4px;">
+        <button class="btn primary" onclick="saveSlot(${idx})">Save</button>
+        <button class="btn emerald" onclick="loadSlot(${idx})">Load</button>
+      </span>`;
+    sc.appendChild(row);
+  });
+}
+
+function saveSlot(i) {
+  state.slots[i] = { name: `Slot ${i+1} — ${RACES[state.raceIdx].name}`, level: 42 + state.weaponPlus, raceIdx: state.raceIdx, path: state.path };
+  renderCharacterTab();
+  exportCode();
+  playSfx("parry");
+  logMsg(`Saved progress to Slot ${i+1}.`);
+}
+
+function loadSlot(i) {
+  const sl = state.slots[i];
+  state.raceIdx = sl.raceIdx;
+  state.path = sl.path;
+  renderCharacterTab();
+  playSfx("dash");
+  logMsg(`Loaded ${sl.name}.`);
+}
+
+function exportCode() {
+  const raw = btoa(JSON.stringify({ r: state.raceIdx, p: state.path, w: state.weaponPlus, s: state.server })).slice(0, 28);
+  document.getElementById("saveCodeBox").value = `AETHEL-OWN-${raw}`;
+}
+
+function copyCode() {
+  exportCode();
+  navigator.clipboard?.writeText(document.getElementById("saveCodeBox").value);
+  logMsg("Copied AETHEL-OWN save code to clipboard!");
+}
+
+
+/* BIOME & CONTINENT MAP RENDERER (DARK BOX KEPT ONLY FOR KINGDOM TRAINING GROUNDS) */
+const BIOME_THEMES = {
+  "Kingdom Training Grounds": {
+    isTrainingRoom: true,
+    skyTop: "#090c13", skyBot: "#080b12",
+    groundA: "#0c1019", groundB: "#0e131e",
+    grid: "#1d263b", pathColor: "#161d2e",
+    accent: "#38bdf8", glow: "rgba(56,189,248,0.08)",
+    moteColor: "#38bdf8", landmark: "none"
+  },
+  "Golden Erdtree Ridge": {
+    isTrainingRoom: false,
+    skyTop: "#1c2536", skyBot: "#2a3828",
+    groundA: "#22331f", groundB: "#2b3f24",
+    grid: "rgba(250,204,21,0.14)", pathColor: "#6e5d3b",
+    accent: "#facc15", glow: "rgba(250,204,21,0.18)",
+    moteColor: "#fde047", landmark: "erdtree"
+  },
+  "Anvil Forge Valley": {
+    isTrainingRoom: false,
+    skyTop: "#241714", skyBot: "#3a2117",
+    groundA: "#2a1d19", groundB: "#36241d",
+    grid: "rgba(251,146,60,0.15)", pathColor: "#5c4338",
+    accent: "#fb923c", glow: "rgba(249,115,22,0.20)",
+    moteColor: "#fb923c", landmark: "forge"
+  },
+  "Cinder Caldera": {
+    isTrainingRoom: false,
+    skyTop: "#1a0c0e", skyBot: "#361212",
+    groundA: "#221113", groundB: "#2d1517",
+    grid: "rgba(239,68,68,0.16)", pathColor: "#4a2224",
+    accent: "#ef4444", glow: "rgba(239,68,68,0.22)",
+    moteColor: "#f97316", landmark: "volcano"
+  },
+  "Obsidian Catacombs": {
+    isTrainingRoom: false,
+    skyTop: "#0d0f18", skyBot: "#171b2b",
+    groundA: "#131724", groundB: "#191f30",
+    grid: "rgba(129,140,248,0.15)", pathColor: "#273047",
+    accent: "#818cf8", glow: "rgba(129,140,248,0.16)",
+    moteColor: "#a5b4fc", landmark: "ruins"
+  },
+  "Crimson Siege Front": {
+    isTrainingRoom: false,
+    skyTop: "#231015", skyBot: "#3b181d",
+    groundA: "#2c191b", groundB: "#382022",
+    grid: "rgba(244,63,94,0.15)", pathColor: "#5e3b38",
+    accent: "#f43f5e", glow: "rgba(244,63,94,0.18)",
+    moteColor: "#fda4af", landmark: "ruins"
+  },
+  "Sunken Moonlit Reef": {
+    isTrainingRoom: false,
+    skyTop: "#091926", skyBot: "#0e2d42",
+    groundA: "#0e2a3a", groundB: "#13364b",
+    grid: "rgba(34,211,238,0.16)", pathColor: "#2a576b",
+    accent: "#22d3ee", glow: "rgba(34,211,238,0.20)",
+    moteColor: "#67e8f9", landmark: "reef"
+  },
+  "Tempest Leviathan Trench": {
+    isTrainingRoom: false,
+    skyTop: "#081424", skyBot: "#102845",
+    groundA: "#0c2038", groundB: "#122b49",
+    grid: "rgba(56,189,248,0.18)", pathColor: "#1f466e",
+    accent: "#38bdf8", glow: "rgba(56,189,248,0.20)",
+    moteColor: "#7dd3fc", landmark: "reef"
+  },
+  "Mist Shrine Isles": {
+    isTrainingRoom: false,
+    skyTop: "#112429", skyBot: "#1c3b3e",
+    groundA: "#163031", groundB: "#1e3f3e",
+    grid: "rgba(52,211,153,0.15)", pathColor: "#3b615a",
+    accent: "#34d399", glow: "rgba(52,211,153,0.16)",
+    moteColor: "#6ee7b7", landmark: "ruins"
+  },
+  "100-Floor Abyss Gate": {
+    isTrainingRoom: false,
+    skyTop: "#130b21", skyBot: "#24133d",
+    groundA: "#19102c", groundB: "#22163b",
+    grid: "rgba(168,85,247,0.18)", pathColor: "#3b275c",
+    accent: "#a855f7", glow: "rgba(168,85,247,0.22)",
+    moteColor: "#d8b4fe", landmark: "abyss"
+  },
+  "Mire of Scarlet Rot": {
+    isTrainingRoom: false,
+    skyTop: "#240d12", skyBot: "#3d141c",
+    groundA: "#2d1418", groundB: "#3a1a1f",
+    grid: "rgba(251,113,133,0.16)", pathColor: "#5c2b32",
+    accent: "#fb7185", glow: "rgba(244,63,94,0.20)",
+    moteColor: "#fda4af", landmark: "abyss"
+  },
+  "Eclipse Bone Spire": {
+    isTrainingRoom: false,
+    skyTop: "#14111d", skyBot: "#261f33",
+    groundA: "#1c1828", groundB: "#252035",
+    grid: "rgba(226,232,240,0.14)", pathColor: "#3e3752",
+    accent: "#e2e8f0", glow: "rgba(168,85,247,0.16)",
+    moteColor: "#f8fafc", landmark: "abyss"
+  },
+  "Astral Sanctum": {
+    isTrainingRoom: false,
+    skyTop: "#0b132b", skyBot: "#1c2541",
+    groundA: "#15223e", groundB: "#1d2e52",
+    grid: "rgba(253,224,71,0.18)", pathColor: "#3a507d",
+    accent: "#fde047", glow: "rgba(253,224,71,0.22)",
+    moteColor: "#fef08a", landmark: "celestia"
+  },
+  "Starfall Observatory": {
+    isTrainingRoom: false,
+    skyTop: "#0a1026", skyBot: "#192347",
+    groundA: "#111b38", groundB: "#18264d",
+    grid: "rgba(125,211,252,0.18)", pathColor: "#2d4373",
+    accent: "#7dd3fc", glow: "rgba(125,211,252,0.22)",
+    moteColor: "#bae6fd", landmark: "celestia"
+  },
+  "Throne of 7 Seals": {
+    isTrainingRoom: false,
+    skyTop: "#1a132b", skyBot: "#33224d",
+    groundA: "#221838", groundB: "#2d204a",
+    grid: "rgba(245,158,11,0.20)", pathColor: "#523c73",
+    accent: "#f59e0b", glow: "rgba(245,158,11,0.24)",
+    moteColor: "#fde68a", landmark: "celestia"
+  }
+};
+
+function getCurrentBiomeTheme() {
+  const reg = REGIONS[state.regionIdx] || REGIONS[0];
+  const bioName = reg.biomes[state.biomeIdx] || reg.biomes[0];
+  return BIOME_THEMES[bioName] || BIOME_THEMES["Golden Erdtree Ridge"];
+}
+
+function drawWorldMapBackdrop(cx, cy, now) {
+  const theme = getCurrentBiomeTheme();
+  const t = now * 0.001;
+
+  // Sky / backdrop gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, theme.skyTop);
+  grad.addColorStop(1, theme.skyBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (theme.isTrainingRoom) {
+    // Keep clean dark training room grid only for Kingdom Training Grounds
+    ctx.strokeStyle = theme.grid;
+    ctx.lineWidth = 1;
+    const tileW = 68, tileH = 34;
+    for (let gx = -10; gx <= 10; gx++) {
+      for (let gy = -10; gy <= 10; gy++) {
+        const ix = cx + (gx - gy) * (tileW / 2);
+        const iy = cy + (gx + gy) * (tileH / 2);
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - tileH / 2);
+        ctx.lineTo(ix + tileW / 2, iy);
+        ctx.lineTo(ix, iy + tileH / 2);
+        ctx.lineTo(ix - tileW / 2, iy);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    return;
+  }
+
+  // Distant horizon mountains / ridges
+  ctx.fillStyle = "rgba(10, 14, 24, 0.45)";
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height * 0.42);
+  for (let x = 0; x <= canvas.width + 60; x += 60) {
+    const h = Math.sin(x * 0.008 + state.regionIdx) * 34 + Math.cos(x * 0.02) * 18;
+    ctx.lineTo(x, canvas.height * 0.34 - h);
+  }
+  ctx.lineTo(canvas.width, canvas.height);
+  ctx.lineTo(0, canvas.height);
+  ctx.closePath();
+  ctx.fill();
+
+  // Biome landmark in background
+  ctx.save();
+  if (theme.landmark === "erdtree") {
+    // Glowing golden Erdtree trunk & canopy
+    ctx.strokeStyle = "#b48a3c";
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(cx + 170, cy + 45);
+    ctx.quadraticCurveTo(cx + 160, cy - 55, cx + 185, cy - 145);
+    ctx.stroke();
+    const glow = ctx.createRadialGradient(cx + 185, cy - 145, 8, cx + 185, cy - 145, 110);
+    glow.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+    glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx + 185, cy - 145, 110, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (theme.landmark === "celestia") {
+    // Floating astral rings & starlight pillars
+    ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 85, 130, 32, Math.sin(t * 0.5) * 0.08, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 85, 85, 20, -0.15, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // Stone monoliths / ruined pillars
+    const pillars = [-190, -110, 195];
+    pillars.forEach((px, i) => {
+      const py = cy - 45 - (i % 2) * 18;
+      ctx.fillStyle = "rgba(20, 26, 40, 0.72)";
+      ctx.fillRect(cx + px - 12, py, 24, 68);
+      ctx.strokeStyle = theme.accent;
+      ctx.globalAlpha = 0.35;
+      ctx.strokeRect(cx + px - 12, py, 24, 68);
+      ctx.globalAlpha = 1;
+    });
+  }
+  ctx.restore();
+
+  // Isometric terrain tiles with alternating biome ground tones & stone road
+  const tileW = 68, tileH = 34;
+  for (let gx = -9; gx <= 9; gx++) {
+    for (let gy = -9; gy <= 9; gy++) {
+      const ix = cx + (gx - gy) * (tileW / 2);
+      const iy = cy + (gx + gy) * (tileH / 2);
+      const isRoad = Math.abs(gx - gy) <= 1;
+      ctx.fillStyle = isRoad ? theme.pathColor : ((gx + gy) % 2 === 0 ? theme.groundA : theme.groundB);
+      ctx.strokeStyle = theme.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ix, iy - tileH / 2);
+      ctx.lineTo(ix + tileW / 2, iy);
+      ctx.lineTo(ix, iy + tileH / 2);
+      ctx.lineTo(ix - tileW / 2, iy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  // Ambient biome motes / embers / starlight
+  for (let m = 0; m < 18; m++) {
+    const mx = ((m * 97 + t * 28) % (canvas.width + 40)) - 20;
+    const my = ((m * 61 - t * 18 + canvas.height) % canvas.height);
+    ctx.fillStyle = theme.moteColor;
+    ctx.globalAlpha = 0.28 + 0.2 * Math.sin(t * 2 + m);
+    ctx.beginPath();
+    ctx.arc(mx, my, (m % 3) + 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+
+const SHANGRI_CALAMITIES = [
+  { seal: 1, name: "Lycagon, the Nightslayer", epithet: "Shadow Fang Colossus", color: "#38bdf8", hp: 4600 },
+  { seal: 2, name: "Wezaemon, the Tombguard", epithet: "Moonlit Blade Colossus", color: "#f59e0b", hp: 5200 },
+  { seal: 3, name: "Ctarnidd, of the Abyss", epithet: "Reverse Tide Colossus", color: "#22d3ee", hp: 5800 },
+  { seal: 4, name: "Siegwurm, the Sky Ruler", epithet: "Heavenly Drake Colossus", color: "#eab308", hp: 6500 },
+  { seal: 5, name: "Goldunine, the Inexhaustible", epithet: "Venom Serpent Colossus", color: "#a855f7", hp: 7200 },
+  { seal: 6, name: "Orchestra, of Doom Echo", epithet: "Resonance Choir Colossus", color: "#f43f5e", hp: 8000 },
+  { seal: 7, name: "Vysache, the Undying", epithet: "Vorpal Sovereign Colossus", color: "#fb923c", hp: 9000 }
+];
+
+function getActiveCalamity() {
+  const idx = ((state.boss.seal - 1) % SHANGRI_CALAMITIES.length + SHANGRI_CALAMITIES.length) % SHANGRI_CALAMITIES.length;
+  return SHANGRI_CALAMITIES[idx];
+}
+
+function drawCalamityColossus(sx, sy, bossObj, flash = 0) {
+  const cal = getActiveCalamity();
+  const bodyFill = flash > 0 ? "#ffffff" : "#1e1b2e";
+  const trimFill = flash > 0 ? "#ffffff" : cal.color;
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 24, 24, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cohesive Calamity Colossus silhouette (shared across all 7 Calamities)
+  ctx.save();
+  ctx.strokeStyle = trimFill;
+  ctx.lineWidth = 2.5;
+  ctx.fillStyle = bodyFill;
+
+  // Broad armored torso & shoulder pauldrons
+  ctx.beginPath();
+  ctx.roundRect(sx - 15, sy - 10, 30, 28, 7);
+  ctx.fill();
+  ctx.stroke();
+
+  // Jagged Calamity mantle spikes
+  ctx.fillStyle = trimFill;
+  ctx.beginPath();
+  ctx.moveTo(sx - 16, sy - 8);
+  ctx.lineTo(sx - 24, sy - 20);
+  ctx.lineTo(sx - 8, sy - 12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(sx + 16, sy - 8);
+  ctx.lineTo(sx + 24, sy - 20);
+  ctx.lineTo(sx + 8, sy - 12);
+  ctx.closePath();
+  ctx.fill();
+
+  // Colossus head & twin crown horns
+  ctx.fillStyle = bodyFill;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 18, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = trimFill;
+  ctx.beginPath();
+  ctx.moveTo(sx - 6, sy - 25);
+  ctx.lineTo(sx - 12, sy - 35);
+  ctx.moveTo(sx + 6, sy - 25);
+  ctx.lineTo(sx + 12, sy - 35);
+  ctx.stroke();
+
+  // Glowing core eye
+  ctx.fillStyle = trimFill;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 18, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Label + HP bar
+  ctx.font = "600 11px monospace";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText(`${cal.name} [Seal ${cal.seal}/7]`, sx, sy - 46);
+
+  const hpPct = bossObj.hp / Math.max(1, bossObj.maxHp);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(sx - 26, sy - 41, 52, 4);
+  ctx.fillStyle = trimFill;
+  ctx.fillRect(sx - 26, sy - 41, 52 * Math.max(0, hpPct), 4);
+}
+
+function drawCapsuleAvatar(sx, sy, label, hpPct, raceObj, isTransformed, flash = 0) {
+  ctx.fillStyle = "rgba(0,0,0,0.5)";
+  ctx.beginPath();
+  ctx.ellipse(sx, sy + 22, 16, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const mainCol = flash > 0 ? "#ffffff" : (isTransformed ? "#ef4444" : raceObj.color);
+  const accCol = flash > 0 ? "#ffffff" : (raceObj.accent || "#334155");
+  const isOrc = raceObj.bodyType === "orc";
+  const isOni = raceObj.bodyType === "oni";
+
+  if (isTransformed) {
+    ctx.save();
+    ctx.shadowColor = "#ef4444";
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = "rgba(239,68,68,0.65)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 5, 20, 26, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ISO-build styled limbs & jersey/tunic torso (inspired by ISO build cards)
+  const w = isOrc ? 20 : (isOni ? 18 : 15);
+  ctx.fillStyle = mainCol;
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2;
+
+  // Torso block
+  ctx.beginPath();
+  ctx.roundRect(sx - w / 2, sy - 5, w, 17, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Left & right angular ISO arms
+  ctx.beginPath();
+  ctx.roundRect(sx - w / 2 - 5, sy - 4, 5, 13, 3);
+  ctx.roundRect(sx + w / 2, sy - 4, 5, 13, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Legs / shorts
+  ctx.fillStyle = accCol;
+  ctx.fillRect(sx - w / 2 + 1, sy + 12, w / 2 - 1, 9);
+  ctx.fillRect(sx + 1, sy + 12, w / 2 - 1, 9);
+
+  // Head
+  ctx.fillStyle = mainCol;
+  ctx.beginPath();
+  ctx.arc(sx, sy - 13, isOrc ? 7.5 : 6.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Race-specific details (Orc tusks, Oni horns, Seraph/Sovereign halo, Elf crown)
+  const topper = isTransformed ? "horns" : raceObj.topper;
+  if (topper === "tusks" || isOrc) {
+    ctx.fillStyle = "#fef9c3";
+    ctx.beginPath();
+    ctx.moveTo(sx - 5, sy - 9);
+    ctx.lineTo(sx - 7, sy - 14);
+    ctx.lineTo(sx - 2, sy - 10);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sx + 5, sy - 9);
+    ctx.lineTo(sx + 7, sy - 14);
+    ctx.lineTo(sx + 2, sy - 10);
+    ctx.fill();
+  }
+  if (topper === "horns" || isOni) {
+    ctx.fillStyle = accCol;
+    ctx.beginPath();
+    ctx.moveTo(sx - 6, sy - 18);
+    ctx.lineTo(sx - 12, sy - 28);
+    ctx.lineTo(sx - 2, sy - 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(sx + 6, sy - 18);
+    ctx.lineTo(sx + 12, sy - 28);
+    ctx.lineTo(sx + 2, sy - 19);
+    ctx.closePath();
+    ctx.fill();
+  } else if (topper === "halo") {
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy - 24, 11, 3.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (topper === "crown") {
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(sx - 6, sy - 19);
+    ctx.lineTo(sx - 6, sy - 25);
+    ctx.lineTo(sx, sy - 21);
+    ctx.lineTo(sx + 6, sy - 25);
+    ctx.lineTo(sx + 6, sy - 19);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (label) {
+    ctx.font = "600 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillText(label, sx, sy - 40);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(sx - 22, sy - 35, 44, 4);
+    ctx.fillStyle = hpPct > 0.4 ? "#22c55e" : "#ef4444";
+    ctx.fillRect(sx - 22, sy - 35, 44 * Math.max(0, hpPct), 4);
+  }
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (state.hitStop > 0) {
+    state.hitStop -= dt;
+    requestAnimationFrame(loop);
+    return;
+  }
+
+  let kx = 0, ky = 0;
+  if (keys["w"] || keys["arrowup"]) ky -= 1;
+  if (keys["s"] || keys["arrowdown"]) ky += 1;
+  if (keys["a"] || keys["arrowleft"]) kx -= 1;
+  if (keys["d"] || keys["arrowright"]) kx += 1;
+  if (kx !== 0 || ky !== 0) {
+    const spd = state.mounted ? 265 : 185;
+    state.player.x += kx * spd * dt;
+    state.player.y += ky * spd * dt;
+  } else {
+    state.player.x += state.player.vx * dt;
+    state.player.y += state.player.vy * dt;
+  }
+  state.player.x = Math.max(-250, Math.min(250, state.player.x));
+  state.player.y = Math.max(-135, Math.min(135, state.player.y));
+
+  state.player.mp = Math.min(state.player.maxMp, state.player.mp + 15 * dt);
+  if (state.player.parryTimer > 0) state.player.parryTimer -= dt;
+  if (state.player.guardTimer > 0) state.player.guardTimer -= dt;
+  if (state.boss.flash > 0) state.boss.flash -= dt;
+
+  // Boss AI only if not Training Dummy
+  if (!state.boss.isDummy) {
+    state.boss.attackTimer -= dt;
+    if (state.boss.attackTimer <= 0) {
+      state.boss.telegraph = state.boss.telegraphMax;
+      state.boss.attackTimer = 3.4;
+    }
+    if (state.boss.telegraph > 0) {
+      state.boss.telegraph -= dt;
+      if (state.boss.telegraph <= 0) {
+        const d = Math.hypot(state.boss.x - state.player.x, state.boss.y - state.player.y);
+        spawnShockwave(state.boss.x, state.boss.y, "#ef4444", 130);
+        if (d < 125) {
+          if (state.player.parryTimer > 0) {
+            playSfx("parry");
+            logMsg("PARRIED Calamity strike! Counter damage dealt!");
+            recordDamage(290);
+            spawnSakugaSlash(state.player.x, state.player.y, "#22d3ee", 110);
+          } else {
+            const dmg = (state.player.blocking || state.player.guardTimer > 0) ? 18 : 110;
+            state.player.hp = Math.max(0, state.player.hp - dmg);
+            if (state.player.hp === 0) {
+              state.player.hp = state.player.maxHp;
+              logMsg("Respawned at Site of Lost Grace!");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  state.damageWindow = state.damageWindow.filter(d => now - d.t <= 3000);
+  const dps = Math.round(state.damageWindow.reduce((a, b) => a + b.amt, 0) / 3);
+  document.getElementById("dpsText").textContent = dps;
+  document.getElementById("hpText").textContent = Math.round(state.player.hp);
+  document.getElementById("mpText").textContent = Math.round(state.player.mp);
+  document.getElementById("hpBar").style.width = `${(state.player.hp / state.player.maxHp) * 100}%`;
+  document.getElementById("mpBar").style.width = `${(state.player.mp / state.player.maxMp) * 100}%`;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  if (state.shake > 0) {
+    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    state.shake *= 0.84;
+  }
+
+  const isThirdPerson = state.cameraMode === "3rd-Person KBM";
+  const cx = canvas.width / 2 - (isThirdPerson ? state.player.x * 0.65 : 0);
+  const cy = (isThirdPerson ? canvas.height * 0.62 : canvas.height / 2) - (isThirdPerson ? state.player.y * 0.55 : 0);
+
+  drawWorldMapBackdrop(cx, cy, now);
+
+  // Dash afterimages
+  state.player.trail = state.player.trail.filter(tr => tr.alpha > 0.02);
+  state.player.trail.forEach(tr => {
+    ctx.save();
+    ctx.globalAlpha = tr.alpha;
+    drawCapsuleAvatar(cx + tr.x, cy + tr.y, "", 1, RACES[state.raceIdx], state.transformed, 0);
+    ctx.restore();
+    tr.alpha *= 0.86;
+  });
+
+  // Boss Telegraph Circle
+  if (!state.boss.isDummy && state.boss.telegraph > 0) {
+    const prog = 1 - state.boss.telegraph / state.boss.telegraphMax;
+    ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+    ctx.beginPath();
+    ctx.arc(cx + state.boss.x, cy + state.boss.y, 125 * prog, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ef4444";
+    ctx.stroke();
+  }
+
+  if (state.ally) {
+    drawCapsuleAvatar(cx + state.ally.x, cy + state.ally.y, state.ally.name, 1, RACES[6], false, 0);
+  }
+  const clsObj = RUNE_SLAYER_CLASSES[state.rsClassIdx] || RUNE_SLAYER_CLASSES[0];
+  drawCapsuleAvatar(cx + state.player.x, cy + state.player.y, `${state.slots[state.activeSlotIdx].name} [${clsObj.name}]`, state.player.hp / state.player.maxHp, RACES[state.raceIdx], state.transformed, 0);
+  if (state.player.blocking || state.player.parryTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = state.player.parryTimer > 0 ? "#22d3ee" : "#facc15";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx + state.player.x + 14, cy + state.player.y, 26, -0.9, 0.9);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (state.boss.isDummy) {
+    drawCapsuleAvatar(cx + state.boss.x, cy + state.boss.y, state.boss.name, state.boss.hp / state.boss.maxHp, RACES[0], false, state.boss.flash);
+  } else {
+    drawCalamityColossus(cx + state.boss.x, cy + state.boss.y, state.boss, state.boss.flash);
+  }
+
+  // Sakuga VFX Rings, Slashes & Beams
+  state.vfx = state.vfx.filter(v => v.t < v.duration);
+  state.vfx.forEach(v => {
+    v.t += dt;
+    const p = v.t / v.duration;
+    ctx.save();
+    ctx.globalAlpha = 1 - p;
+    ctx.shadowColor = v.color;
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = v.color;
+    ctx.lineWidth = 6 * (1 - p) + 2;
+    if (v.type === "ring") {
+      ctx.beginPath();
+      ctx.arc(cx + v.x, cy + v.y, v.radius * p, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (v.type === "slash") {
+      ctx.beginPath();
+      ctx.arc(cx + v.x, cy + v.y, v.radius * (0.55 + p * 0.45), -1.05, 1.05);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx + state.player.x, cy + state.player.y);
+      ctx.lineTo(cx + v.x, cy + v.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  // High-Energy Particle Sparks
+  state.particles = state.particles.filter(pt => pt.life > 0);
+  state.particles.forEach(pt => {
+    pt.life -= dt;
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vx *= 0.94;
+    pt.vy *= 0.94;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.shadowColor = pt.color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(cx + pt.x, cy + pt.y, pt.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Screen Impact Flash
+  if (state.screenFlash > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = state.screenFlash;
+    ctx.fillStyle = state.screenFlashColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    state.screenFlash *= 0.8;
+  }
+
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+
+renderSkillBar();
+renderSkillsTab();
+renderWorldTab();
+renderCharacterTab();
+exportCode();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
